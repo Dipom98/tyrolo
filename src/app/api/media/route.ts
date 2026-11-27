@@ -71,6 +71,7 @@ export async function POST(req: Request) {
     workspaceId: auth.workspace.id,
     fileName: file.name,
     buffer,
+    contentType: file.type || "application/octet-stream",
   });
 
   const mime = file.type || "application/octet-stream";

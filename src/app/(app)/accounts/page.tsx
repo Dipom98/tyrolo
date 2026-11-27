@@ -158,8 +158,16 @@ export default function AccountsPage() {
 
             <Button type="submit" disabled={submitting} className="w-full">
               <Plus className="h-4 w-4" />
-              {submitting ? "Connecting…" : "Connect Account"}
+              {submitting ? "Connecting…" : "Connect Simulated Account"}
             </Button>
+
+            <a
+              href={`/api/oauth/${platform.toLowerCase()}/authorize`}
+              className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-4 py-2 text-xs font-medium text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-900"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              Connect Official {platform} OAuth 2.0
+            </a>
           </form>
         </Card>
 

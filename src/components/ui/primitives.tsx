@@ -9,7 +9,7 @@ export function Card({
 }) {
   return (
     <div
-      className={`rounded-xl border border-[#273449] bg-[#172238]/90 shadow-[0_8px_30px_rgb(0,0,0,0.25)] backdrop-blur-sm ${className}`}
+      className={`rounded-xl border border-zinc-800/90 bg-[#0A0A0C] transition-colors ${className}`}
     >
       {children}
     </div>
@@ -26,17 +26,17 @@ export function Badge({
   className?: string;
 }) {
   const styles: Record<string, string> = {
-    default: "border-[#273449] bg-[#111A2E] text-[#94A3B8]",
-    primary: "border-[#7657FF]/40 bg-[#7657FF]/15 text-[#A78BFA]",
-    cyan: "border-[#20C7D9]/40 bg-[#20C7D9]/15 text-[#20C7D9]",
-    success: "border-emerald-500/30 bg-emerald-500/15 text-emerald-400",
-    warning: "border-amber-500/30 bg-amber-500/15 text-amber-300",
-    danger: "border-rose-500/30 bg-rose-500/15 text-rose-400",
+    default: "border-zinc-800 bg-zinc-900 text-zinc-400",
+    primary: "border-zinc-700 bg-zinc-800/80 text-zinc-100",
+    cyan: "border-zinc-700 bg-zinc-900 text-white",
+    success: "border-emerald-500/25 bg-emerald-500/10 text-emerald-400",
+    warning: "border-amber-500/25 bg-amber-500/10 text-amber-300",
+    danger: "border-rose-500/25 bg-rose-500/10 text-rose-400",
   };
 
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-medium ${styles[variant]} ${className}`}
+      className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-tight ${styles[variant]} ${className}`}
     >
       {children}
     </span>
@@ -55,11 +55,11 @@ export function Button({
 }) {
   const variants: Record<string, string> = {
     primary:
-      "bg-gradient-to-r from-[#7657FF] to-[#5E3FE6] text-white shadow-[0_4px_16px_rgba(118,87,255,0.35)] hover:brightness-110",
+      "bg-white text-black hover:bg-zinc-200 font-medium",
     secondary:
-      "border border-[#273449] bg-[#111A2E] text-[#F8FAFC] hover:border-[#7657FF]/60 hover:bg-[#172238]",
-    ghost: "text-[#94A3B8] hover:bg-[#172238] hover:text-[#F8FAFC]",
-    danger: "border border-rose-500/40 bg-rose-500/15 text-rose-300 hover:bg-rose-500/25",
+      "border border-zinc-800 bg-zinc-950 text-zinc-100 hover:border-zinc-600 hover:bg-zinc-900",
+    ghost: "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100",
+    danger: "border border-rose-500/30 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20",
   };
   const sizes: Record<string, string> = {
     sm: "px-3 py-1.5 text-xs",
@@ -69,7 +69,7 @@ export function Button({
 
   return (
     <button
-      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-all cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${sizes[size]} ${className}`}
       {...props}
     >
       {children}

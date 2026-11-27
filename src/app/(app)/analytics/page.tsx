@@ -57,8 +57,8 @@ export default function AnalyticsPage() {
               onClick={() => setPlatform(p)}
               className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
                 platform === p
-                  ? "border-[#7657FF] bg-[#7657FF]/20 text-[#F8FAFC]"
-                  : "border-[#273449] bg-[#111A2E] text-[#94A3B8]"
+                  ? "border-white bg-zinc-900 text-white"
+                  : "border-zinc-800 bg-zinc-950 text-zinc-400"
               }`}
             >
               {p}
@@ -68,7 +68,7 @@ export default function AnalyticsPage() {
       }
     >
       {!data ? (
-        <Card className="h-48 animate-pulse bg-[#172238]/50" />
+        <Card className="h-48 animate-pulse bg-zinc-900/50" />
       ) : (
         <div className="space-y-6">
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
@@ -80,27 +80,27 @@ export default function AnalyticsPage() {
               { label: "Avg Engagement", value: `${data.totals.avgEngagement}%` },
             ].map((kpi) => (
               <Card key={kpi.label} className="p-4">
-                <div className="text-xs text-[#94A3B8]">{kpi.label}</div>
-                <div className="mt-1.5 text-xl font-bold text-[#F8FAFC]">{kpi.value}</div>
+                <div className="text-xs text-zinc-400">{kpi.label}</div>
+                <div className="mt-1.5 text-xl font-bold text-white">{kpi.value}</div>
               </Card>
             ))}
           </div>
 
           <Card className="p-5">
             <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-sm font-semibold text-[#F8FAFC]">Views Over Time ({platform})</h2>
+              <h2 className="text-sm font-semibold text-white">Views Over Time ({platform})</h2>
               <Badge variant="cyan">14-Day Window</Badge>
             </div>
             <MiniAreaChart data={dailyChart} height={220} />
           </Card>
 
           <Card className="overflow-hidden">
-            <div className="border-b border-[#273449] px-5 py-3.5">
-              <h2 className="text-sm font-semibold text-[#F8FAFC]">Platform Comparison</h2>
+            <div className="border-b border-zinc-800 px-5 py-3.5">
+              <h2 className="text-sm font-semibold text-white">Platform Comparison</h2>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#273449] bg-[#111A2E] text-[#94A3B8]">
+                <thead className="border-b border-zinc-800 bg-zinc-950 text-zinc-400">
                   <tr>
                     <th className="px-5 py-3">Platform</th>
                     <th className="px-5 py-3">Followers</th>
@@ -112,13 +112,13 @@ export default function AnalyticsPage() {
                 </thead>
                 <tbody className="divide-y divide-[#273449]">
                   {data.byPlatform.map((row) => (
-                    <tr key={row.platform} className="hover:bg-[#111A2E]/50">
-                      <td className="px-5 py-3 font-semibold text-[#F8FAFC]">{row.platform}</td>
-                      <td className="px-5 py-3 text-[#94A3B8]">{row.followers.toLocaleString()}</td>
-                      <td className="px-5 py-3 text-[#F8FAFC]">{row.views.toLocaleString()}</td>
-                      <td className="px-5 py-3 text-[#94A3B8]">{row.likes.toLocaleString()}</td>
-                      <td className="px-5 py-3 text-[#94A3B8]">{row.comments.toLocaleString()}</td>
-                      <td className="px-5 py-3 text-[#94A3B8]">{row.shares.toLocaleString()}</td>
+                    <tr key={row.platform} className="hover:bg-zinc-900/50">
+                      <td className="px-5 py-3 font-semibold text-white">{row.platform}</td>
+                      <td className="px-5 py-3 text-zinc-400">{row.followers.toLocaleString()}</td>
+                      <td className="px-5 py-3 text-white">{row.views.toLocaleString()}</td>
+                      <td className="px-5 py-3 text-zinc-400">{row.likes.toLocaleString()}</td>
+                      <td className="px-5 py-3 text-zinc-400">{row.comments.toLocaleString()}</td>
+                      <td className="px-5 py-3 text-zinc-400">{row.shares.toLocaleString()}</td>
                     </tr>
                   ))}
                 </tbody>

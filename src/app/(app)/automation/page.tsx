@@ -115,7 +115,7 @@ export default function AutomationPage() {
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="space-y-6">
           <Card className="p-5">
-            <h2 className="text-sm font-semibold text-[#F8FAFC]">New Comment-to-DM Rule</h2>
+            <h2 className="text-sm font-semibold text-white">New Comment-to-DM Rule</h2>
             <form onSubmit={createRule} className="mt-4 space-y-3">
               <input
                 type="text"
@@ -123,12 +123,12 @@ export default function AutomationPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Workflow name"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
               />
               <select
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
               >
                 {["INSTAGRAM", "TIKTOK", "YOUTUBE", "FACEBOOK", "X"].map((p) => (
                   <option key={p} value={p}>{p}</option>
@@ -140,14 +140,14 @@ export default function AutomationPage() {
                 value={keywords}
                 onChange={(e) => setKeywords(e.target.value)}
                 placeholder="Keywords (e.g. GUIDE, TEMPLATE)"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
               />
               <input
                 type="text"
                 value={variations}
                 onChange={(e) => setVariations(e.target.value)}
                 placeholder="Spelling variations (e.g. templet, gide)"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
               />
               <textarea
                 rows={2}
@@ -155,14 +155,14 @@ export default function AutomationPage() {
                 value={dmMessage}
                 onChange={(e) => setDmMessage(e.target.value)}
                 placeholder="Automated DM message…"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
               />
               <input
                 type="text"
                 value={customLink}
                 onChange={(e) => setCustomLink(e.target.value)}
                 placeholder="Custom link URL"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
               />
               <Button type="submit" size="sm" className="w-full">
                 <Plus className="h-3.5 w-3.5" /> Create Workflow
@@ -171,12 +171,12 @@ export default function AutomationPage() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-sm font-semibold text-[#F8FAFC]">Test Keyword Matcher</h2>
+            <h2 className="text-sm font-semibold text-white">Test Keyword Matcher</h2>
             <form onSubmit={runSimulation} className="mt-3 space-y-2.5">
               <select
                 value={testRuleId}
                 onChange={(e) => setTestRuleId(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
               >
                 {rules.map((r) => (
                   <option key={r.id} value={r.id}>{r.name}</option>
@@ -188,13 +188,13 @@ export default function AutomationPage() {
                 value={testComment}
                 onChange={(e) => setTestComment(e.target.value)}
                 placeholder="Simulate comment (e.g. Send me the templet!)"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
               />
               <Button type="submit" variant="secondary" size="sm" className="w-full">
-                <Play className="h-3.5 w-3.5 text-[#20C7D9]" /> Simulate Trigger
+                <Play className="h-3.5 w-3.5 text-zinc-200" /> Simulate Trigger
               </Button>
               {testResult && (
-                <div className="rounded-lg border border-[#20C7D9]/30 bg-[#20C7D9]/10 p-2.5 text-xs text-[#20C7D9]">
+                <div className="rounded-lg border border-zinc-700 bg-zinc-900 p-2.5 text-xs text-zinc-200">
                   {testResult}
                 </div>
               )}
@@ -208,17 +208,17 @@ export default function AutomationPage() {
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Zap className="h-4 w-4 text-[#20C7D9]" />
-                    <span className="text-sm font-semibold text-[#F8FAFC]">{rule.name}</span>
+                    <Zap className="h-4 w-4 text-zinc-200" />
+                    <span className="text-sm font-semibold text-white">{rule.name}</span>
                     <Badge variant="primary">{rule.platform}</Badge>
                     <Badge variant={rule.isActive ? "success" : "default"}>
                       {rule.isActive ? "Active" : "Paused"}
                     </Badge>
                     <Badge variant="cyan">{rule.executionMode}</Badge>
                   </div>
-                  <p className="mt-2 text-xs text-[#94A3B8]">{rule.dmMessage}</p>
+                  <p className="mt-2 text-xs text-zinc-400">{rule.dmMessage}</p>
                   {rule.customLink && (
-                    <div className="mt-1 text-xs text-[#20C7D9]">{rule.customLink}</div>
+                    <div className="mt-1 text-xs text-zinc-200">{rule.customLink}</div>
                   )}
                 </div>
                 <div className="flex items-center gap-2">
@@ -233,19 +233,19 @@ export default function AutomationPage() {
 
               <div className="mt-3 flex flex-wrap gap-1.5">
                 {(JSON.parse(rule.keywords) as string[]).map((k) => (
-                  <span key={k} className="rounded bg-[#0B1020] px-2 py-0.5 text-[11px] text-[#F8FAFC]">
+                  <span key={k} className="rounded bg-black px-2 py-0.5 text-[11px] text-white">
                     #{k}
                   </span>
                 ))}
                 {(JSON.parse(rule.spellingVariations) as string[]).map((v) => (
-                  <span key={v} className="rounded bg-[#0B1020] px-2 py-0.5 text-[11px] text-[#94A3B8]">
+                  <span key={v} className="rounded bg-black px-2 py-0.5 text-[11px] text-zinc-400">
                     ~{v}
                   </span>
                 ))}
               </div>
 
-              <div className="mt-4 flex items-center gap-6 border-t border-[#273449] pt-3 text-xs text-[#94A3B8]">
-                <span>Triggers: <strong className="text-[#F8FAFC]">{rule.triggersCount}</strong></span>
+              <div className="mt-4 flex items-center gap-6 border-t border-zinc-800 pt-3 text-xs text-zinc-400">
+                <span>Triggers: <strong className="text-white">{rule.triggersCount}</strong></span>
                 <span>Conversions: <strong className="text-emerald-400">{rule.conversionsCount}</strong></span>
               </div>
             </Card>

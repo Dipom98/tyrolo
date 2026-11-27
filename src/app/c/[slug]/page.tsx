@@ -45,7 +45,7 @@ export default function PublicCreatorProfile() {
 
   if (notFound) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B1020] text-[#94A3B8]">
+      <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
         Creator page not found.
       </div>
     );
@@ -53,22 +53,22 @@ export default function PublicCreatorProfile() {
 
   if (!page) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#0B1020] text-[#94A3B8]">
+      <div className="flex min-h-screen items-center justify-center bg-black text-zinc-400">
         Loading creator storefront…
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[#0B1020] px-4 py-12 text-[#F8FAFC]">
+    <div className="min-h-screen bg-black px-4 py-12 text-white">
       <div className="mx-auto max-w-xl space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-gradient-to-br from-[#7657FF] to-[#20C7D9] text-3xl font-bold text-white shadow-[0_0_40px_rgba(118,87,255,0.45)]">
+          <div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl bg-white text-3xl font-bold text-black">
             {page.displayName.slice(0, 1).toUpperCase()}
           </div>
           <h1 className="text-2xl font-bold">{page.displayName}</h1>
-          <p className="mt-1 text-sm text-[#20C7D9]">{page.headline}</p>
-          <p className="mt-2 text-sm text-[#94A3B8]">{page.bio}</p>
+          <p className="mt-1 text-sm text-zinc-200">{page.headline}</p>
+          <p className="mt-2 text-sm text-zinc-400">{page.bio}</p>
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {page.socialAccounts.map((s) => (
               <Badge key={`${s.platform}-${s.handle}`} variant="default">
@@ -86,15 +86,15 @@ export default function PublicCreatorProfile() {
               target={link.url.startsWith("http") ? "_blank" : undefined}
               rel="noreferrer"
               onClick={() => trackClick(link.id)}
-              className="flex items-center justify-between rounded-xl border border-[#273449] bg-[#172238] px-5 py-4 transition hover:border-[#7657FF]"
+              className="flex items-center justify-between rounded-xl border border-zinc-800 bg-zinc-900 px-5 py-4 transition hover:border-white"
             >
               <div>
-                <div className="font-medium text-[#F8FAFC]">{link.title}</div>
-                <div className="text-xs text-[#94A3B8]">{link.category}</div>
+                <div className="font-medium text-white">{link.title}</div>
+                <div className="text-xs text-zinc-400">{link.category}</div>
               </div>
               <div className="flex items-center gap-2">
                 {link.badge && <Badge variant="cyan">{link.badge}</Badge>}
-                <ExternalLink className="h-4 w-4 text-[#94A3B8]" />
+                <ExternalLink className="h-4 w-4 text-zinc-400" />
               </div>
             </a>
           ))}
@@ -102,15 +102,15 @@ export default function PublicCreatorProfile() {
 
         {page.products.length > 0 && (
           <div className="space-y-3 pt-4">
-            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
-              <ShoppingBag className="h-3.5 w-3.5 text-[#20C7D9]" /> Digital Storefront
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <ShoppingBag className="h-3.5 w-3.5 text-zinc-200" /> Digital Storefront
             </div>
             {page.products.map((prod) => (
               <Card key={prod.id} className="p-4">
                 <div className="flex items-start justify-between gap-4">
                   <div>
-                    <div className="font-semibold text-[#F8FAFC]">{prod.title}</div>
-                    <p className="mt-1 text-xs text-[#94A3B8]">{prod.description}</p>
+                    <div className="font-semibold text-white">{prod.title}</div>
+                    <p className="mt-1 text-xs text-zinc-400">{prod.description}</p>
                   </div>
                   <Badge variant="primary">${(prod.priceCents / 100).toFixed(2)}</Badge>
                 </div>
@@ -119,7 +119,7 @@ export default function PublicCreatorProfile() {
           </div>
         )}
 
-        <div className="pt-6 text-center text-xs text-[#94A3B8]/60">
+        <div className="pt-6 text-center text-xs text-zinc-400/60">
           Powered by Tyrolo · Create once. Grow everywhere.
         </div>
       </div>

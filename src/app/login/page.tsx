@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sparkles, Lock, Mail, User, Building2 } from "lucide-react";
+import { Sparkles, Lock, Mail, User, Building2, ArrowLeft } from "lucide-react";
 import { Button, Card } from "@/components/ui/primitives";
 
 export default function LoginPage() {
@@ -39,7 +40,7 @@ export default function LoginPage() {
         return;
       }
 
-      router.push("/");
+      router.push("/dashboard");
       router.refresh();
     } catch {
       setError("Network error. Please try again.");
@@ -56,23 +57,29 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#0B1020] px-4 py-12">
-      <div className="pointer-events-none absolute -top-40 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-[#7657FF]/20 blur-[120px]" />
-      <div className="pointer-events-none absolute bottom-0 right-1/4 h-72 w-72 rounded-full bg-[#20C7D9]/15 blur-[110px]" />
+    <div className="flex min-h-screen flex-col items-center justify-center bg-black px-4 py-12">
+      <div className="mb-8 w-full max-w-md">
+        <Link
+          href="/"
+          className="inline-flex items-center gap-1.5 text-xs text-zinc-500 transition hover:text-white"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Tyrolo Home
+        </Link>
+      </div>
 
-      <div className="relative w-full max-w-md space-y-6">
+      <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-[#7657FF] to-[#20C7D9] text-xl font-bold text-white shadow-[0_0_30px_rgba(118,87,255,0.45)]">
+          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-base font-bold text-black">
             T
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#F8FAFC]">
-            Welcome to Tyrolo
+          <h1 className="text-2xl font-semibold tracking-tight text-white">
+            Sign in to Tyrolo
           </h1>
-          <p className="mt-1 text-sm text-[#94A3B8]">Create once. Grow everywhere.</p>
+          <p className="mt-1 text-sm text-zinc-400">Create once. Grow everywhere.</p>
         </div>
 
         <Card className="p-6">
-          <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-[#273449] bg-[#0B1020] p-1">
+          <div className="mb-5 grid grid-cols-2 gap-1 rounded-lg border border-zinc-800 bg-black p-1">
             <button
               type="button"
               onClick={() => {
@@ -81,8 +88,8 @@ export default function LoginPage() {
               }}
               className={`rounded-md py-1.5 text-xs font-medium transition ${
                 mode === "login"
-                  ? "bg-[#172238] text-[#F8FAFC]"
-                  : "text-[#94A3B8] hover:text-[#F8FAFC]"
+                  ? "bg-zinc-900 text-white"
+                  : "text-zinc-500 hover:text-zinc-200"
               }`}
             >
               Sign In
@@ -95,8 +102,8 @@ export default function LoginPage() {
               }}
               className={`rounded-md py-1.5 text-xs font-medium transition ${
                 mode === "register"
-                  ? "bg-[#172238] text-[#F8FAFC]"
-                  : "text-[#94A3B8] hover:text-[#F8FAFC]"
+                  ? "bg-zinc-900 text-white"
+                  : "text-zinc-500 hover:text-zinc-200"
               }`}
             >
               Create Workspace
@@ -107,33 +114,33 @@ export default function LoginPage() {
             {mode === "register" && (
               <>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                  <label className="mb-1.5 block text-xs font-medium text-zinc-400">
                     Full Name
                   </label>
                   <div className="relative">
-                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                     <input
                       type="text"
                       required
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       placeholder="Alex Rivera"
-                      className="w-full rounded-lg border border-[#273449] bg-[#0B1020] py-2 pl-9 pr-3 text-sm text-[#F8FAFC] focus:border-[#7657FF] focus:outline-none"
+                      className="w-full rounded-lg border border-zinc-800 bg-black py-2 pl-9 pr-3 text-sm text-white focus:border-zinc-500 focus:outline-none"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">
+                  <label className="mb-1.5 block text-xs font-medium text-zinc-400">
                     Workspace Name
                   </label>
                   <div className="relative">
-                    <Building2 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                    <Building2 className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                     <input
                       type="text"
                       value={workspaceName}
                       onChange={(e) => setWorkspaceName(e.target.value)}
                       placeholder="Alex Rivera Studio"
-                      className="w-full rounded-lg border border-[#273449] bg-[#0B1020] py-2 pl-9 pr-3 text-sm text-[#F8FAFC] focus:border-[#7657FF] focus:outline-none"
+                      className="w-full rounded-lg border border-zinc-800 bg-black py-2 pl-9 pr-3 text-sm text-white focus:border-zinc-500 focus:outline-none"
                     />
                   </div>
                 </div>
@@ -141,37 +148,37 @@ export default function LoginPage() {
             )}
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">Email</label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">Email</label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex@tyrolo.io"
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] py-2 pl-9 pr-3 text-sm text-[#F8FAFC] focus:border-[#7657FF] focus:outline-none"
+                  className="w-full rounded-lg border border-zinc-800 bg-black py-2 pl-9 pr-3 text-sm text-white focus:border-zinc-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[#94A3B8]">Password</label>
+              <label className="mb-1.5 block text-xs font-medium text-zinc-400">Password</label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#94A3B8]" />
+                <Lock className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
                 <input
                   type="password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="••••••••"
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] py-2 pl-9 pr-3 text-sm text-[#F8FAFC] focus:border-[#7657FF] focus:outline-none"
+                  className="w-full rounded-lg border border-zinc-800 bg-black py-2 pl-9 pr-3 text-sm text-white focus:border-zinc-500 focus:outline-none"
                 />
               </div>
             </div>
 
             {error && (
-              <div className="rounded-lg border border-rose-500/40 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
+              <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs text-rose-300">
                 {error}
               </div>
             )}
@@ -185,7 +192,7 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-4 border-t border-[#273449] pt-4">
+          <div className="mt-4 border-t border-zinc-800 pt-4">
             <Button
               type="button"
               variant="secondary"
@@ -193,7 +200,7 @@ export default function LoginPage() {
               onClick={fillDemo}
               className="w-full"
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#20C7D9]" />
+              <Sparkles className="h-3.5 w-3.5 text-zinc-300" />
               Use Demo Account (alex@tyrolo.io)
             </Button>
           </div>

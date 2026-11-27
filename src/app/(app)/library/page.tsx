@@ -96,7 +96,7 @@ export default function LibraryPage() {
       <div className="grid gap-6 lg:grid-cols-4">
         <div className="space-y-4">
           <Card className="p-4">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Folders
             </h2>
             <div className="space-y-1">
@@ -104,8 +104,8 @@ export default function LibraryPage() {
                 onClick={() => setActiveFolder("")}
                 className={`w-full rounded-lg px-3 py-2 text-left text-xs font-medium ${
                   activeFolder === ""
-                    ? "bg-[#7657FF]/20 text-[#F8FAFC]"
-                    : "text-[#94A3B8] hover:bg-[#111A2E]"
+                    ? "bg-zinc-900 text-white"
+                    : "text-zinc-400 hover:bg-zinc-950"
                 }`}
               >
                 All Assets
@@ -116,8 +116,8 @@ export default function LibraryPage() {
                   onClick={() => setActiveFolder(f.id)}
                   className={`flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-xs font-medium ${
                     activeFolder === f.id
-                      ? "bg-[#7657FF]/20 text-[#F8FAFC]"
-                      : "text-[#94A3B8] hover:bg-[#111A2E]"
+                      ? "bg-zinc-900 text-white"
+                      : "text-zinc-400 hover:bg-zinc-950"
                   }`}
                 >
                   <span
@@ -134,7 +134,7 @@ export default function LibraryPage() {
                 value={newFolderName}
                 onChange={(e) => setNewFolderName(e.target.value)}
                 placeholder="New folder…"
-                className="min-w-0 flex-1 rounded-lg border border-[#273449] bg-[#0B1020] px-2.5 py-1.5 text-xs text-[#F8FAFC]"
+                className="min-w-0 flex-1 rounded-lg border border-zinc-800 bg-black px-2.5 py-1.5 text-xs text-white"
               />
               <Button type="submit" size="sm" variant="secondary">
                 <FolderPlus className="h-3.5 w-3.5" />
@@ -143,7 +143,7 @@ export default function LibraryPage() {
           </Card>
 
           <Card className="p-4">
-            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+            <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Upload Media
             </h2>
             <form onSubmit={handleUpload} className="space-y-2.5">
@@ -152,21 +152,21 @@ export default function LibraryPage() {
                 accept="video/*,image/*,audio/*"
                 required
                 onChange={(e) => setUploadFile(e.target.files?.[0] ?? null)}
-                className="w-full text-xs text-[#94A3B8] file:mr-2 file:rounded-md file:border-0 file:bg-[#7657FF]/20 file:px-2.5 file:py-1 file:text-xs file:text-[#A78BFA]"
+                className="w-full text-xs text-zinc-400 file:mr-2 file:rounded-md file:border-0 file:bg-zinc-900 file:px-2.5 file:py-1 file:text-xs file:text-[#A78BFA]"
               />
               <input
                 type="text"
                 value={uploadTitle}
                 onChange={(e) => setUploadTitle(e.target.value)}
                 placeholder="Asset title"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-2.5 py-1.5 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-2.5 py-1.5 text-xs text-white"
               />
               <input
                 type="text"
                 value={uploadTags}
                 onChange={(e) => setUploadTags(e.target.value)}
                 placeholder="Tags (comma separated)"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-2.5 py-1.5 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-2.5 py-1.5 text-xs text-white"
               />
               <Button type="submit" size="sm" disabled={uploading} className="w-full">
                 <Upload className="h-3.5 w-3.5" />
@@ -179,14 +179,14 @@ export default function LibraryPage() {
         <div className="space-y-4 lg:col-span-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="relative w-64">
-              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#94A3B8]" />
+              <Search className="absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-zinc-400" />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && load()}
                 placeholder="Search media by title…"
-                className="w-full rounded-lg border border-[#273449] bg-[#111A2E] py-1.5 pl-8 pr-3 text-xs text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-zinc-950 py-1.5 pl-8 pr-3 text-xs text-white"
               />
             </div>
             <div className="flex gap-1.5">
@@ -196,8 +196,8 @@ export default function LibraryPage() {
                   onClick={() => setTypeFilter(t)}
                   className={`rounded-lg border px-3 py-1.5 text-xs font-medium ${
                     typeFilter === t
-                      ? "border-[#7657FF] bg-[#7657FF]/20 text-[#F8FAFC]"
-                      : "border-[#273449] bg-[#111A2E] text-[#94A3B8]"
+                      ? "border-white bg-zinc-900 text-white"
+                      : "border-zinc-800 bg-zinc-950 text-zinc-400"
                   }`}
                 >
                   {t}
@@ -209,7 +209,7 @@ export default function LibraryPage() {
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {assets.map((asset) => (
               <Card key={asset.id} className="overflow-hidden">
-                <div className="flex h-36 items-center justify-center bg-[#0B1020] border-b border-[#273449]">
+                <div className="flex h-36 items-center justify-center bg-black border-b border-zinc-800">
                   {asset.mediaType === "IMAGE" && !asset.publicUrl.startsWith("/api/media/demo/") ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -218,22 +218,22 @@ export default function LibraryPage() {
                       className="h-full w-full object-cover"
                     />
                   ) : asset.mediaType === "VIDEO" ? (
-                    <Film className="h-10 w-10 text-[#7657FF]/70" />
+                    <Film className="h-10 w-10 text-zinc-500" />
                   ) : (
-                    <ImageIcon className="h-10 w-10 text-[#20C7D9]/70" />
+                    <ImageIcon className="h-10 w-10 text-zinc-200/70" />
                   )}
                 </div>
                 <div className="p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <div className="truncate text-sm font-medium text-[#F8FAFC]">{asset.title}</div>
+                    <div className="truncate text-sm font-medium text-white">{asset.title}</div>
                     <button
                       onClick={() => deleteAsset(asset.id)}
-                      className="text-[#94A3B8] hover:text-rose-400"
+                      className="text-zinc-400 hover:text-rose-400"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <div className="mt-1 text-[11px] text-[#94A3B8]">
+                  <div className="mt-1 text-[11px] text-zinc-400">
                     {(asset.sizeBytes / (1024 * 1024)).toFixed(2)} MB · {asset.fileName}
                   </div>
                   <div className="mt-2.5 flex flex-wrap gap-1">

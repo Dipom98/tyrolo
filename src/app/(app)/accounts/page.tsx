@@ -92,18 +92,18 @@ export default function AccountsPage() {
     >
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-[#F8FAFC]">Connect Channel</h2>
-          <p className="mt-1 text-xs text-[#94A3B8]">
+          <h2 className="text-sm font-semibold text-white">Connect Channel</h2>
+          <p className="mt-1 text-xs text-zinc-400">
             Adds a simulated channel immediately, or bind live OAuth 2.0 keys in Settings.
           </p>
 
           <form onSubmit={handleConnect} className="mt-4 space-y-3.5">
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Platform</label>
+              <label className="mb-1 block text-xs text-zinc-400">Platform</label>
               <select
                 value={platform}
                 onChange={(e) => setPlatform(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               >
                 {["YOUTUBE", "INSTAGRAM", "TIKTOK", "FACEBOOK", "X", "LINKEDIN"].map((p) => (
                   <option key={p} value={p}>
@@ -114,42 +114,42 @@ export default function AccountsPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Handle</label>
+              <label className="mb-1 block text-xs text-zinc-400">Handle</label>
               <input
                 type="text"
                 required
                 value={handle}
                 onChange={(e) => setHandle(e.target.value)}
                 placeholder="@yourhandle"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Display Name</label>
+              <label className="mb-1 block text-xs text-zinc-400">Display Name</label>
               <input
                 type="text"
                 required
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Your Studio"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Followers Count</label>
+              <label className="mb-1 block text-xs text-zinc-400">Followers Count</label>
               <input
                 type="number"
                 value={followersCount}
                 onChange={(e) => setFollowersCount(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
 
             {specs[platform] && (
-              <div className="rounded-lg border border-[#273449] bg-[#111A2E] p-3 text-xs text-[#94A3B8]">
-                <div className="mb-1 flex items-center gap-1.5 font-medium text-[#20C7D9]">
+              <div className="rounded-lg border border-zinc-800 bg-zinc-950 p-3 text-xs text-zinc-400">
+                <div className="mb-1 flex items-center gap-1.5 font-medium text-zinc-200">
                   <ShieldCheck className="h-3.5 w-3.5" /> Official API Architecture
                 </div>
                 <p>{specs[platform].apiNotes}</p>
@@ -165,9 +165,9 @@ export default function AccountsPage() {
 
         <div className="space-y-4 lg:col-span-2">
           {loading ? (
-            <Card className="h-40 animate-pulse bg-[#172238]/50" />
+            <Card className="h-40 animate-pulse bg-zinc-900/50" />
           ) : accounts.length === 0 ? (
-            <Card className="p-8 text-center text-sm text-[#94A3B8]">
+            <Card className="p-8 text-center text-sm text-zinc-400">
               No social accounts connected yet.
             </Card>
           ) : (
@@ -176,7 +176,7 @@ export default function AccountsPage() {
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-base font-semibold text-[#F8FAFC]">
+                      <span className="text-base font-semibold text-white">
                         {acc.displayName}
                       </span>
                       <Badge variant="primary">{acc.platform}</Badge>
@@ -184,14 +184,14 @@ export default function AccountsPage() {
                         {acc.connectionMode === "OAUTH_CONNECTED" ? "Official OAuth" : "Simulated"}
                       </Badge>
                     </div>
-                    <div className="mt-1 text-xs text-[#94A3B8]">
+                    <div className="mt-1 text-xs text-zinc-400">
                       {acc.handle} · {acc.followersCount.toLocaleString()} followers
                     </div>
                     <div className="mt-2 flex flex-wrap gap-1">
                       {(JSON.parse(acc.scopes || "[]") as string[]).map((sc) => (
                         <span
                           key={sc}
-                          className="rounded bg-[#0B1020] px-2 py-0.5 text-[10px] text-[#94A3B8]"
+                          className="rounded bg-black px-2 py-0.5 text-[10px] text-zinc-400"
                         >
                           {sc}
                         </span>

@@ -66,7 +66,7 @@ export default function AiStudioPage() {
     >
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-[#F8FAFC]">Creative Generator</h2>
+          <h2 className="text-sm font-semibold text-white">Creative Generator</h2>
           <form onSubmit={generate} className="mt-4 space-y-4">
             <div className="flex flex-wrap gap-1.5">
               {TOOLS.map((t) => (
@@ -76,8 +76,8 @@ export default function AiStudioPage() {
                   onClick={() => setToolType(t.id)}
                   className={`rounded-lg border px-2.5 py-1.5 text-xs font-medium ${
                     toolType === t.id
-                      ? "border-[#7657FF] bg-[#7657FF]/20 text-[#F8FAFC]"
-                      : "border-[#273449] bg-[#111A2E] text-[#94A3B8]"
+                      ? "border-white bg-zinc-900 text-white"
+                      : "border-zinc-800 bg-zinc-950 text-zinc-400"
                   }`}
                 >
                   {t.label}
@@ -91,7 +91,7 @@ export default function AiStudioPage() {
               value={prompt}
               onChange={(e) => setPrompt(e.target.value)}
               placeholder="Describe your video topic, audience, or visual concept…"
-              className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+              className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
             />
 
             <Button type="submit" disabled={loading} className="w-full">
@@ -109,12 +109,12 @@ export default function AiStudioPage() {
                   <Badge variant="primary">{g.toolType}</Badge>
                   <Badge variant="cyan">{g.mode}</Badge>
                 </div>
-                <span className="text-[11px] text-[#94A3B8]">
+                <span className="text-[11px] text-zinc-400">
                   {new Date(g.createdAt).toLocaleString()}
                 </span>
               </div>
-              <div className="mb-2 text-xs font-medium text-[#94A3B8]">Prompt: {g.prompt}</div>
-              <pre className="whitespace-pre-wrap rounded-lg border border-[#273449] bg-[#0B1020] p-3.5 font-sans text-xs leading-relaxed text-[#F8FAFC]">
+              <div className="mb-2 text-xs font-medium text-zinc-400">Prompt: {g.prompt}</div>
+              <pre className="whitespace-pre-wrap rounded-lg border border-zinc-800 bg-black p-3.5 font-sans text-xs leading-relaxed text-white">
                 {g.outputText}
               </pre>
             </Card>

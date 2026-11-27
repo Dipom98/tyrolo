@@ -113,33 +113,33 @@ export default function SettingsPage() {
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card className="p-5">
-          <h2 className="mb-3 text-sm font-semibold text-[#F8FAFC]">Profile & Workspace</h2>
+          <h2 className="mb-3 text-sm font-semibold text-white">Profile & Workspace</h2>
           <form onSubmit={saveProfile} className="space-y-3">
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Your Name</label>
+              <label className="mb-1 block text-xs text-zinc-400">Your Name</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Workspace Name</label>
+              <label className="mb-1 block text-xs text-zinc-400">Workspace Name</label>
               <input
                 type="text"
                 value={workspaceName}
                 onChange={(e) => setWorkspaceName(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Timezone</label>
+              <label className="mb-1 block text-xs text-zinc-400">Timezone</label>
               <input
                 type="text"
                 value={timezone}
                 onChange={(e) => setTimezone(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
             <Button type="submit" size="sm">
@@ -150,8 +150,8 @@ export default function SettingsPage() {
 
         <Card className="p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#F8FAFC]">Subscription Plan (Stripe-Ready)</h2>
-            <CreditCard className="h-4 w-4 text-[#20C7D9]" />
+            <h2 className="text-sm font-semibold text-white">Subscription Plan (Stripe-Ready)</h2>
+            <CreditCard className="h-4 w-4 text-zinc-200" />
           </div>
           <div className="grid gap-3 sm:grid-cols-3">
             {[
@@ -164,20 +164,20 @@ export default function SettingsPage() {
                 onClick={() => changePlan(p.id)}
                 className={`rounded-xl border p-3.5 text-left transition ${
                   plan === p.id
-                    ? "border-[#7657FF] bg-[#7657FF]/15"
-                    : "border-[#273449] bg-[#111A2E] hover:border-[#7657FF]/50"
+                    ? "border-white bg-zinc-900"
+                    : "border-zinc-800 bg-zinc-950 hover:border-zinc-600"
                 }`}
               >
-                <div className="text-xs font-bold text-[#F8FAFC]">{p.id}</div>
-                <div className="mt-1 text-base font-bold text-[#20C7D9]">{p.price}</div>
-                <div className="mt-1 text-[11px] text-[#94A3B8]">{p.desc}</div>
+                <div className="text-xs font-bold text-white">{p.id}</div>
+                <div className="mt-1 text-base font-bold text-zinc-200">{p.price}</div>
+                <div className="mt-1 text-[11px] text-zinc-400">{p.desc}</div>
               </button>
             ))}
           </div>
         </Card>
 
         <Card className="p-5">
-          <h2 className="mb-3 text-sm font-semibold text-[#F8FAFC]">Team Management</h2>
+          <h2 className="mb-3 text-sm font-semibold text-white">Team Management</h2>
           <form onSubmit={inviteMember} className="mb-4 flex gap-2">
             <input
               type="email"
@@ -185,12 +185,12 @@ export default function SettingsPage() {
               value={inviteEmail}
               onChange={(e) => setInviteEmail(e.target.value)}
               placeholder="teammate@studio.io"
-              className="flex-1 rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-1.5 text-xs text-[#F8FAFC]"
+              className="flex-1 rounded-lg border border-zinc-800 bg-black px-3 py-1.5 text-xs text-white"
             />
             <select
               value={inviteRole}
               onChange={(e) => setInviteRole(e.target.value)}
-              className="rounded-lg border border-[#273449] bg-[#0B1020] px-2.5 py-1.5 text-xs text-[#F8FAFC]"
+              className="rounded-lg border border-zinc-800 bg-black px-2.5 py-1.5 text-xs text-white"
             >
               <option value="ADMIN">ADMIN</option>
               <option value="EDITOR">EDITOR</option>
@@ -204,11 +204,11 @@ export default function SettingsPage() {
             {members.map((m) => (
               <div
                 key={m.id}
-                className="flex items-center justify-between rounded-lg border border-[#273449] bg-[#111A2E] px-3 py-2 text-xs"
+                className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3 py-2 text-xs"
               >
                 <div>
-                  <div className="font-medium text-[#F8FAFC]">{m.name}</div>
-                  <div className="text-[#94A3B8]">{m.email}</div>
+                  <div className="font-medium text-white">{m.name}</div>
+                  <div className="text-zinc-400">{m.email}</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <Badge variant="primary">{m.role}</Badge>
@@ -223,24 +223,24 @@ export default function SettingsPage() {
 
         <Card className="p-5">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold text-[#F8FAFC]">API & Integration Configuration</h2>
-            <KeyRound className="h-4 w-4 text-[#7657FF]" />
+            <h2 className="text-sm font-semibold text-white">API & Integration Configuration</h2>
+            <KeyRound className="h-4 w-4 text-white" />
           </div>
-          <p className="mb-3 text-xs text-[#94A3B8]">
+          <p className="mb-3 text-xs text-zinc-400">
             Keys are stored server-side only and never exposed to client code.
           </p>
           <div className="space-y-2.5 max-h-80 overflow-y-auto pr-1">
             {apiConfigs.map((cfg) => (
               <div
                 key={cfg.id}
-                className="rounded-lg border border-[#273449] bg-[#111A2E] p-3"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 p-3"
               >
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-[#F8FAFC]">{cfg.provider}</span>
+                  <span className="text-xs font-semibold text-white">{cfg.provider}</span>
                   <div className="flex items-center gap-1.5">
                     <Badge variant={cfg.mode === "LIVE" ? "success" : "cyan"}>{cfg.mode}</Badge>
                     {cfg.maskedKey && (
-                      <span className="text-[11px] text-[#94A3B8]">{cfg.maskedKey}</span>
+                      <span className="text-[11px] text-zinc-400">{cfg.maskedKey}</span>
                     )}
                   </div>
                 </div>
@@ -252,7 +252,7 @@ export default function SettingsPage() {
                       setApiKeyInputs((prev) => ({ ...prev, [cfg.provider]: e.target.value }))
                     }
                     placeholder="Enter API key or OAuth secret…"
-                    className="flex-1 rounded-md border border-[#273449] bg-[#0B1020] px-2.5 py-1 text-xs text-[#F8FAFC]"
+                    className="flex-1 rounded-md border border-zinc-800 bg-black px-2.5 py-1 text-xs text-white"
                   />
                   <Button
                     type="button"

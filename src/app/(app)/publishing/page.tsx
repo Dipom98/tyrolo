@@ -137,26 +137,26 @@ export default function PublishingPage() {
     >
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="p-5 lg:col-span-3">
-          <h2 className="text-sm font-semibold text-[#F8FAFC]">Multi-Platform Composer</h2>
+          <h2 className="text-sm font-semibold text-white">Multi-Platform Composer</h2>
           <form onSubmit={handlePublish} className="mt-4 space-y-4">
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Post Title</label>
+              <label className="mb-1 block text-xs text-zinc-400">Post Title</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., How I Automate My Creator Workflow"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Attach Media from Library</label>
+              <label className="mb-1 block text-xs text-zinc-400">Attach Media from Library</label>
               <select
                 value={mediaAssetId}
                 onChange={(e) => setMediaAssetId(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               >
                 <option value="">No media attachment (text post)</option>
                 {assets.map((a) => (
@@ -168,19 +168,19 @@ export default function PublishingPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Base Caption</label>
+              <label className="mb-1 block text-xs text-zinc-400">Base Caption</label>
               <textarea
                 rows={3}
                 required
                 value={baseCaption}
                 onChange={(e) => setBaseCaption(e.target.value)}
                 placeholder="Write your core message…"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-xs text-[#94A3B8]">Select Target Platforms</label>
+              <label className="mb-2 block text-xs text-zinc-400">Select Target Platforms</label>
               <div className="flex flex-wrap gap-2">
                 {accounts.map((acc) => {
                   const selected = selectedIds.includes(acc.id);
@@ -191,8 +191,8 @@ export default function PublishingPage() {
                       onClick={() => toggleAccount(acc.id)}
                       className={`rounded-lg border px-3 py-1.5 text-xs font-medium transition ${
                         selected
-                          ? "border-[#7657FF] bg-[#7657FF]/20 text-[#F8FAFC]"
-                          : "border-[#273449] bg-[#111A2E] text-[#94A3B8]"
+                          ? "border-white bg-zinc-900 text-white"
+                          : "border-zinc-800 bg-zinc-950 text-zinc-400"
                       }`}
                     >
                       {acc.platform} ({acc.handle})
@@ -203,8 +203,8 @@ export default function PublishingPage() {
             </div>
 
             {selectedIds.length > 0 && (
-              <div className="space-y-2 rounded-lg border border-[#273449] bg-[#111A2E] p-3">
-                <div className="text-xs font-medium text-[#20C7D9]">
+              <div className="space-y-2 rounded-lg border border-zinc-800 bg-zinc-950 p-3">
+                <div className="text-xs font-medium text-zinc-200">
                   Platform-Specific Caption Overrides (Optional)
                 </div>
                 {selectedIds.map((id) => {
@@ -212,7 +212,7 @@ export default function PublishingPage() {
                   if (!acc) return null;
                   return (
                     <div key={id}>
-                      <label className="mb-1 block text-[11px] text-[#94A3B8]">
+                      <label className="mb-1 block text-[11px] text-zinc-400">
                         {acc.platform} ({acc.handle})
                       </label>
                       <input
@@ -222,7 +222,7 @@ export default function PublishingPage() {
                           setCustomCaptions((prev) => ({ ...prev, [id]: e.target.value }))
                         }
                         placeholder="Leave blank to use base caption"
-                        className="w-full rounded-md border border-[#273449] bg-[#0B1020] px-2.5 py-1.5 text-xs text-[#F8FAFC]"
+                        className="w-full rounded-md border border-zinc-800 bg-black px-2.5 py-1.5 text-xs text-white"
                       />
                     </div>
                   );
@@ -232,13 +232,13 @@ export default function PublishingPage() {
 
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs text-[#94A3B8]">Publishing Action</label>
+                <label className="mb-1 block text-xs text-zinc-400">Publishing Action</label>
                 <select
                   value={mode}
                   onChange={(e) =>
                     setMode(e.target.value as "PUBLISH_NOW" | "SCHEDULE" | "DRAFT")
                   }
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
                 >
                   <option value="PUBLISH_NOW">Publish Now</option>
                   <option value="SCHEDULE">Schedule for Later</option>
@@ -248,20 +248,20 @@ export default function PublishingPage() {
 
               {mode === "SCHEDULE" && (
                 <div>
-                  <label className="mb-1 block text-xs text-[#94A3B8]">Schedule Date/Time</label>
+                  <label className="mb-1 block text-xs text-zinc-400">Schedule Date/Time</label>
                   <input
                     type="datetime-local"
                     required
                     value={scheduledAt}
                     onChange={(e) => setScheduledAt(e.target.value)}
-                    className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                    className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
                   />
                 </div>
               )}
             </div>
 
             {feedback && (
-              <div className="flex items-center gap-2 rounded-lg border border-[#20C7D9]/40 bg-[#20C7D9]/10 px-3 py-2 text-xs text-[#20C7D9]">
+              <div className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 px-3 py-2 text-xs text-zinc-200">
                 <AlertCircle className="h-4 w-4 shrink-0" />
                 <span>{feedback}</span>
               </div>
@@ -287,23 +287,23 @@ export default function PublishingPage() {
         </Card>
 
         <Card className="p-5 lg:col-span-2">
-          <h2 className="mb-4 text-sm font-semibold text-[#F8FAFC]">Publishing Queue & History</h2>
+          <h2 className="mb-4 text-sm font-semibold text-white">Publishing Queue & History</h2>
           <div className="space-y-3 max-h-[640px] overflow-y-auto pr-1">
             {posts.map((post) => (
               <div
                 key={post.id}
-                className="rounded-lg border border-[#273449] bg-[#111A2E] p-3.5"
+                className="rounded-lg border border-zinc-800 bg-zinc-950 p-3.5"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <div className="text-sm font-medium text-[#F8FAFC]">{post.title}</div>
-                    <p className="mt-1 line-clamp-2 text-xs text-[#94A3B8]">
+                    <div className="text-sm font-medium text-white">{post.title}</div>
+                    <p className="mt-1 line-clamp-2 text-xs text-zinc-400">
                       {post.baseCaption}
                     </p>
                   </div>
                   <button
                     onClick={() => handleDelete(post.id)}
-                    className="text-[#94A3B8] hover:text-rose-400"
+                    className="text-zinc-400 hover:text-rose-400"
                     title="Delete post"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -316,7 +316,7 @@ export default function PublishingPage() {
                   {post.targets.map((t) => (
                     <span
                       key={t.id}
-                      className="rounded bg-[#0B1020] px-2 py-0.5 text-[10px] text-[#94A3B8]"
+                      className="rounded bg-black px-2 py-0.5 text-[10px] text-zinc-400"
                     >
                       {t.platform}: {t.status}
                     </span>

@@ -91,20 +91,20 @@ export default function CreatorPagesBuilder() {
         page && (
           <Link href={`/c/${page.slug}`} target="_blank">
             <Button size="sm" variant="secondary">
-              <ExternalLink className="h-3.5 w-3.5 text-[#20C7D9]" /> View Public Page (/c/{page.slug})
+              <ExternalLink className="h-3.5 w-3.5 text-zinc-200" /> View Public Page (/c/{page.slug})
             </Button>
           </Link>
         )
       }
     >
       {!page ? (
-        <Card className="h-48 animate-pulse bg-[#172238]/50" />
+        <Card className="h-48 animate-pulse bg-zinc-900/50" />
       ) : (
         <div className="grid gap-6 lg:grid-cols-2">
           <div className="space-y-6">
             <Card className="p-5">
               <div className="mb-4 flex items-center justify-between">
-                <h2 className="text-sm font-semibold text-[#F8FAFC]">Profile & Storefront Header</h2>
+                <h2 className="text-sm font-semibold text-white">Profile & Storefront Header</h2>
                 <Badge variant="cyan">{page.viewsCount.toLocaleString()} views</Badge>
               </div>
               <form onSubmit={saveProfile} className="space-y-3">
@@ -113,21 +113,21 @@ export default function CreatorPagesBuilder() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Display Name"
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
                 />
                 <input
                   type="text"
                   value={headline}
                   onChange={(e) => setHeadline(e.target.value)}
                   placeholder="Headline"
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
                 />
                 <textarea
                   rows={3}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
                   placeholder="Bio"
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
                 />
                 <div className="flex items-center gap-3">
                   <Button type="submit" size="sm">
@@ -139,7 +139,7 @@ export default function CreatorPagesBuilder() {
             </Card>
 
             <Card className="p-5">
-              <h2 className="mb-3 text-sm font-semibold text-[#F8FAFC]">Add Link / Promotion</h2>
+              <h2 className="mb-3 text-sm font-semibold text-white">Add Link / Promotion</h2>
               <form onSubmit={addLink} className="space-y-3">
                 <input
                   type="text"
@@ -147,7 +147,7 @@ export default function CreatorPagesBuilder() {
                   value={linkTitle}
                   onChange={(e) => setLinkTitle(e.target.value)}
                   placeholder="Link title"
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
                 />
                 <input
                   type="text"
@@ -155,12 +155,12 @@ export default function CreatorPagesBuilder() {
                   value={linkUrl}
                   onChange={(e) => setLinkUrl(e.target.value)}
                   placeholder="https://…"
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
                 />
                 <select
                   value={linkCategory}
                   onChange={(e) => setLinkCategory(e.target.value)}
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-xs text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-xs text-white"
                 >
                   <option value="PRODUCT">Digital Product</option>
                   <option value="AFFILIATE">Affiliate Link</option>
@@ -175,27 +175,27 @@ export default function CreatorPagesBuilder() {
           </div>
 
           <Card className="p-5">
-            <h2 className="mb-4 text-sm font-semibold text-[#F8FAFC]">Active Storefront Links</h2>
+            <h2 className="mb-4 text-sm font-semibold text-white">Active Storefront Links</h2>
             <div className="space-y-2.5">
               {page.links.map((link) => (
                 <div
                   key={link.id}
-                  className="flex items-center justify-between rounded-lg border border-[#273449] bg-[#111A2E] px-3.5 py-3"
+                  className="flex items-center justify-between rounded-lg border border-zinc-800 bg-zinc-950 px-3.5 py-3"
                 >
                   <div className="min-w-0">
                     <div className="flex items-center gap-2">
-                      <span className="truncate text-sm font-medium text-[#F8FAFC]">
+                      <span className="truncate text-sm font-medium text-white">
                         {link.title}
                       </span>
                       <Badge variant="primary">{link.category}</Badge>
                     </div>
-                    <div className="mt-0.5 truncate text-xs text-[#94A3B8]">
+                    <div className="mt-0.5 truncate text-xs text-zinc-400">
                       {link.url} · {link.clicksCount} clicks
                     </div>
                   </div>
                   <button
                     onClick={() => deleteLink(link.id)}
-                    className="ml-3 text-[#94A3B8] hover:text-rose-400"
+                    className="ml-3 text-zinc-400 hover:text-rose-400"
                   >
                     <Trash2 className="h-4 w-4" />
                   </button>

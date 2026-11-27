@@ -12,7 +12,7 @@ export function MiniAreaChart({
   if (data.length === 0) {
     return (
       <div
-        className="flex items-center justify-center rounded-lg border border-dashed border-[#273449] text-xs text-[#94A3B8]"
+        className="flex items-center justify-center rounded-lg border border-dashed border-zinc-800 text-xs text-zinc-500"
         style={{ height }}
       >
         No analytics data yet
@@ -45,18 +45,17 @@ export function MiniAreaChart({
         preserveAspectRatio="none"
       >
         <defs>
-          <linearGradient id="tyroloAreaGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#7657FF" stopOpacity="0.4" />
-            <stop offset="65%" stopColor="#20C7D9" stopOpacity="0.12" />
-            <stop offset="100%" stopColor="#0B1020" stopOpacity="0" />
+          <linearGradient id="tyroloMonoArea" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#000000" stopOpacity="0" />
           </linearGradient>
         </defs>
-        <path d={areaPath} fill="url(#tyroloAreaGrad)" />
+        <path d={areaPath} fill="url(#tyroloMonoArea)" />
         <path
           d={linePath}
           fill="none"
-          stroke="#20C7D9"
-          strokeWidth="2.5"
+          stroke="#FFFFFF"
+          strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
@@ -65,14 +64,14 @@ export function MiniAreaChart({
             key={idx}
             cx={p.x}
             cy={p.y}
-            r="3.5"
-            fill="#0B1020"
-            stroke="#7657FF"
-            strokeWidth="2"
+            r="3"
+            fill="#000000"
+            stroke="#FFFFFF"
+            strokeWidth="1.75"
           />
         ))}
       </svg>
-      <div className="mt-2 flex justify-between text-[11px] text-[#94A3B8]">
+      <div className="mt-2 flex justify-between text-[11px] text-zinc-500">
         <span>{data[0]?.label}</span>
         <span>{data[Math.floor(data.length / 2)]?.label}</span>
         <span>{data[data.length - 1]?.label}</span>

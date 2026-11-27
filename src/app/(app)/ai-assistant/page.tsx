@@ -79,7 +79,7 @@ export default function AiAssistantPage() {
       <div className="grid gap-6 lg:grid-cols-4">
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-[#94A3B8]">
+            <span className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
               Conversations
             </span>
             <Button size="sm" variant="secondary" onClick={() => setActiveId(null)}>
@@ -93,8 +93,8 @@ export default function AiAssistantPage() {
                 onClick={() => setActiveId(c.id)}
                 className={`w-full truncate rounded-lg px-3 py-2 text-left text-xs ${
                   activeId === c.id
-                    ? "bg-[#7657FF]/20 text-[#F8FAFC]"
-                    : "text-[#94A3B8] hover:bg-[#111A2E]"
+                    ? "bg-zinc-900 text-white"
+                    : "text-zinc-400 hover:bg-zinc-950"
                 }`}
               >
                 {c.title}
@@ -107,11 +107,11 @@ export default function AiAssistantPage() {
           <div className="flex-1 space-y-4 overflow-y-auto pr-1">
             {!activeConvo ? (
               <div className="flex h-full flex-col items-center justify-center text-center">
-                <Bot className="mb-3 h-10 w-10 text-[#20C7D9]" />
-                <p className="text-sm font-medium text-[#F8FAFC]">
+                <Bot className="mb-3 h-10 w-10 text-zinc-200" />
+                <p className="text-sm font-medium text-white">
                   Ask Tyrolo AI about your workspace
                 </p>
-                <p className="mt-1 max-w-md text-xs text-[#94A3B8]">
+                <p className="mt-1 max-w-md text-xs text-zinc-400">
                   Try: &ldquo;Analyse my channel analytics&rdquo;, &ldquo;Suggest content ideas&rdquo;, or &ldquo;How can I increase monetisation?&rdquo;
                 </p>
               </div>
@@ -124,8 +124,8 @@ export default function AiAssistantPage() {
                   <div
                     className={`max-w-[82%] whitespace-pre-wrap rounded-xl px-4 py-3 text-sm ${
                       m.role === "USER"
-                        ? "bg-[#7657FF] text-white"
-                        : "border border-[#273449] bg-[#111A2E] text-[#F8FAFC]"
+                        ? "bg-white text-black"
+                        : "border border-zinc-800 bg-zinc-950 text-white"
                     }`}
                   >
                     {m.content}
@@ -135,13 +135,13 @@ export default function AiAssistantPage() {
             )}
           </div>
 
-          <form onSubmit={sendMessage} className="mt-4 flex gap-2 border-t border-[#273449] pt-4">
+          <form onSubmit={sendMessage} className="mt-4 flex gap-2 border-t border-zinc-800 pt-4">
             <input
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about analytics, content strategy, or monetisation…"
-              className="flex-1 rounded-lg border border-[#273449] bg-[#0B1020] px-3.5 py-2 text-sm text-[#F8FAFC]"
+              className="flex-1 rounded-lg border border-zinc-800 bg-black px-3.5 py-2 text-sm text-white"
             />
             <Button type="submit" disabled={sending}>
               <Sparkles className="h-4 w-4" />

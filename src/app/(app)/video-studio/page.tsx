@@ -85,26 +85,26 @@ export default function VideoStudioPage() {
     >
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-5">
-          <h2 className="text-sm font-semibold text-[#F8FAFC]">New Video Render Job</h2>
+          <h2 className="text-sm font-semibold text-white">New Video Render Job</h2>
           <form onSubmit={createProject} className="mt-4 space-y-3.5">
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Project Title</label>
+              <label className="mb-1 block text-xs text-zinc-400">Project Title</label>
               <input
                 type="text"
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., Launch Reel Cut"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Source Video (Library)</label>
+              <label className="mb-1 block text-xs text-zinc-400">Source Video (Library)</label>
               <select
                 value={sourceAssetId}
                 onChange={(e) => setSourceAssetId(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               >
                 <option value="">Select a video asset…</option>
                 {videoAssets.map((v) => (
@@ -116,11 +116,11 @@ export default function VideoStudioPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Target Aspect Ratio</label>
+              <label className="mb-1 block text-xs text-zinc-400">Target Aspect Ratio</label>
               <select
                 value={aspectRatio}
                 onChange={(e) => setAspectRatio(e.target.value)}
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               >
                 <option value="9:16">9:16 Vertical (Reels / Shorts / TikTok)</option>
                 <option value="16:9">16:9 Widescreen (YouTube)</option>
@@ -131,35 +131,35 @@ export default function VideoStudioPage() {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="mb-1 block text-xs text-[#94A3B8]">Trim Start (sec)</label>
+                <label className="mb-1 block text-xs text-zinc-400">Trim Start (sec)</label>
                 <input
                   type="number"
                   min={0}
                   value={trimStartSec}
                   onChange={(e) => setTrimStartSec(e.target.value)}
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
                 />
               </div>
               <div>
-                <label className="mb-1 block text-xs text-[#94A3B8]">Trim End (sec)</label>
+                <label className="mb-1 block text-xs text-zinc-400">Trim End (sec)</label>
                 <input
                   type="number"
                   min={1}
                   value={trimEndSec}
                   onChange={(e) => setTrimEndSec(e.target.value)}
-                  className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                  className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
                 />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs text-[#94A3B8]">Burn-in Subtitle Overlay</label>
+              <label className="mb-1 block text-xs text-zinc-400">Burn-in Subtitle Overlay</label>
               <input
                 type="text"
                 value={subtitleText}
                 onChange={(e) => setSubtitleText(e.target.value)}
                 placeholder="Optional caption overlay text…"
-                className="w-full rounded-lg border border-[#273449] bg-[#0B1020] px-3 py-2 text-sm text-[#F8FAFC]"
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
 
@@ -176,28 +176,28 @@ export default function VideoStudioPage() {
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <Film className="h-4 w-4 text-[#7657FF]" />
-                    <span className="text-sm font-semibold text-[#F8FAFC]">{p.title}</span>
+                    <Film className="h-4 w-4 text-white" />
+                    <span className="text-sm font-semibold text-white">{p.title}</span>
                     <Badge variant="primary">{p.aspectRatio}</Badge>
                     <Badge variant="cyan">{p.status}</Badge>
                   </div>
-                  <div className="mt-1 text-xs text-[#94A3B8]">
+                  <div className="mt-1 text-xs text-zinc-400">
                     Source: {p.sourceAsset?.title ?? "Custom"} · Trim: {p.trimStartSec}s → {p.trimEndSec}s
                   </div>
                 </div>
                 <button
                   onClick={() => deleteProject(p.id)}
-                  className="text-[#94A3B8] hover:text-rose-400"
+                  className="text-zinc-400 hover:text-rose-400"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
               </div>
               {p.ffmpegCommand && (
-                <div className="mt-3 rounded-lg border border-[#273449] bg-[#0B1020] p-3">
-                  <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-[#20C7D9]">
+                <div className="mt-3 rounded-lg border border-zinc-800 bg-black p-3">
+                  <div className="mb-1 flex items-center gap-1.5 text-[11px] font-medium text-zinc-200">
                     <Terminal className="h-3.5 w-3.5" /> Generated FFmpeg Pipeline Command
                   </div>
-                  <code className="block break-all text-[11px] text-[#94A3B8]">
+                  <code className="block break-all text-[11px] text-zinc-400">
                     {p.ffmpegCommand}
                   </code>
                 </div>

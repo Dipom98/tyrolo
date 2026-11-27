@@ -57,6 +57,7 @@ export async function processDueScheduledPosts(workspaceId?: string) {
         platform: target.platform,
         connectionMode: target.socialAccount.connectionMode,
         hasAccessToken: Boolean(target.socialAccount.accessToken),
+        accessToken: target.socialAccount.accessToken,
         title: target.customTitle ?? post.title,
         caption: target.customCaption ?? post.baseCaption,
       });

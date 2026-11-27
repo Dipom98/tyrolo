@@ -105,19 +105,125 @@ export async function dispatchToPlatform(params: {
   platform: string;
   connectionMode: string;
   hasAccessToken: boolean;
+  accessToken?: string | null;
   title?: string | null;
   caption?: string | null;
 }): Promise<PublishAttemptResult> {
-  // Honest external integration boundary:
-  // Never fake an OFFICIAL_API publish when no OAuth access token is present.
-  if (params.connectionMode === "OAUTH_CONNECTED" && params.hasAccessToken) {
-    // Official API adapters plug in here when OAuth credentials are configured.
-    return {
-      deliveryMode: "OFFICIAL_API",
-      status: "FAILED",
-      externalPostId: null,
-      message: `Live ${params.platform} OAuth endpoint requires configured app client credentials in Settings > API Configuration.`,
-    };
+  if (params.connectionMode === "OAUTH_CONNECTED" && params.hasAccessToken && params.accessToken) {
+    const text = (params.caption || params.title || "").trim();
+
+    try {
+      if (params.platform === "X") {
+        const res = await fetch("https://api.twitter.com/2/tweets", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${params.accessToken}`,
+          },
+          body: JSON.stringify({ text: text.slice(0, 280) }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          return {
+            deliveryMode: "OFFICIAL_API",
+            status: "FAILED",
+            externalPostId: null,
+            message: `X API error (${res.status}): ${data?.detail || data?.title || "Publish rejected"}`,
+          };
+        }
+        return {
+          deliveryMode: "OFFICIAL_API",
+          status: "PUBLISHED",
+          externalPostId: data?.data?.id || null,
+          message: "Published live to X API v2.",
+        };
+      }
+
+      if (params.platform === "FACEBOOK") {
+        const res = await fetch(
+          `https://graph.facebook.com/v19.0/me/feed?message=${encodeURIComponent(text)}&access_token=${encodeURIComponent(params.accessToken)}`,
+          { method: "POST" }
+        );
+        const data = await res.json();
+        if (!res.ok) {
+          return {
+            deliveryMode: "OFFICIAL_API",
+            status: "FAILED",
+            externalPostId: null,
+            message: `Facebook Graph API error (${res.status}): ${data?.error?.message || "Publish rejected"}`,
+          };
+        }
+        return {
+          deliveryMode: "OFFICIAL_API",
+          status: "PUBLISHED",
+          externalPostId: data?.id || null,
+          message: "Published live to Facebook Graph API.",
+        };
+      }
+
+      if (params.platform === "LINKEDIN") {
+        const meRes = await fetch("https://api.linkedin.com/v2/me", {
+          headers: { Authorization: `Bearer ${params.accessToken}` },
+        });
+        const me = await meRes.json();
+        if (!meRes.ok || !me.id) {
+          return {
+            deliveryMode: "OFFICIAL_API",
+            status: "FAILED",
+            externalPostId: null,
+            message: `LinkedIn profile lookup failed (${meRes.status}).`,
+          };
+        }
+        const postRes = await fetch("https://api.linkedin.com/v2/ugcPosts", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${params.accessToken}`,
+            "X-Restli-Protocol-Version": "2.0.0",
+          },
+          body: JSON.stringify({
+            author: `urn:li:person:${me.id}`,
+            lifecycleState: "PUBLISHED",
+            specificContent: {
+              "com.linkedin.ugc.ShareContent": {
+                shareCommentary: { text },
+                shareMediaCategory: "NONE",
+              },
+            },
+            visibility: { "com.linkedin.ugc.MemberNetworkVisibility": "PUBLIC" },
+          }),
+        });
+        const postData = await postRes.json();
+        if (!postRes.ok) {
+          return {
+            deliveryMode: "OFFICIAL_API",
+            status: "FAILED",
+            externalPostId: null,
+            message: `LinkedIn API error (${postRes.status}): ${postData?.message || "Publish rejected"}`,
+          };
+        }
+        return {
+          deliveryMode: "OFFICIAL_API",
+          status: "PUBLISHED",
+          externalPostId: postData?.id || null,
+          message: "Published live to LinkedIn.",
+        };
+      }
+
+      return {
+        deliveryMode: "OFFICIAL_API",
+        status: "FAILED",
+        externalPostId: null,
+        message: `${params.platform} live media upload requires a video/image container URL on S3/R2.`,
+      };
+    } catch (err) {
+      return {
+        deliveryMode: "OFFICIAL_API",
+        status: "FAILED",
+        externalPostId: null,
+        message: err instanceof Error ? err.message : "Live API dispatch failed",
+      };
+    }
   }
 
   return {

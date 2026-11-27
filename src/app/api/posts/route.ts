@@ -114,6 +114,7 @@ export async function POST(req: Request) {
         platform: acc.platform,
         connectionMode: acc.connectionMode,
         hasAccessToken: Boolean(acc.accessToken),
+        accessToken: acc.accessToken,
         title: t.customTitle || parsed.data.title,
         caption: t.customCaption || parsed.data.baseCaption,
       });

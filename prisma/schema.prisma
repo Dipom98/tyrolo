@@ -2,7 +2,8 @@
 // Configured for SQLite local dev fallback; switch provider to "postgresql" for production PostgreSQL.
 
 generator client {
-  provider = "prisma-client-js"
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "rhel-openssl-3.0.x"]
 }
 
 datasource db {

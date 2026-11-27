@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Menu, X } from "lucide-react";
+import { TyroloLogo } from "./TyroloLogo";
 
 const NAV_LINKS = [
   { label: "Features", href: "/features" },
@@ -23,11 +24,8 @@ export function PublicHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-black/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Link href="/" className="flex items-center gap-2.5">
-          <div className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs font-bold text-black">
-            T
-          </div>
-          <span className="text-sm font-semibold tracking-tight text-white">Tyrolo</span>
+        <Link href="/" className="flex items-center">
+          <TyroloLogo size={28} />
         </Link>
 
         <nav className="hidden items-center gap-6 text-xs font-medium md:flex">
@@ -113,12 +111,7 @@ export function PublicFooter() {
     <footer className="border-t border-zinc-900 px-4 py-12 sm:px-6">
       <div className="mx-auto grid max-w-6xl gap-8 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center rounded bg-white text-xs font-bold text-black">
-              T
-            </div>
-            <span className="text-sm font-semibold text-white">Tyrolo</span>
-          </div>
+          <TyroloLogo size={24} />
           <p className="mt-3 text-xs leading-relaxed text-zinc-500">
             Create once. Grow everywhere. The all-in-one operating system for modern creators.
           </p>

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { TyroloLogo } from "./TyroloLogo";
 import {
   LayoutDashboard,
   Share2,
@@ -161,15 +162,8 @@ export function PersistentShell({ children }: { children: React.ReactNode }) {
     <div className="flex h-full flex-col justify-between border-r border-zinc-800/90 bg-[#050506]">
       <div>
         <div className="flex h-14 items-center justify-between border-b border-zinc-800/90 px-4">
-          <Link href="/" className="flex items-center gap-2.5 overflow-hidden">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md bg-white text-xs font-bold text-black">
-              T
-            </div>
-            {!collapsed && (
-              <div className="truncate">
-                <div className="text-sm font-semibold tracking-tight text-white">Tyrolo</div>
-              </div>
-            )}
+          <Link href="/" className="flex items-center overflow-hidden">
+            <TyroloLogo size={28} showWordmark={!collapsed} />
           </Link>
           <button
             onClick={() => setCollapsed((c) => !c)}

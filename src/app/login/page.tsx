@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Sparkles, Lock, Mail, User, Building2, ArrowLeft } from "lucide-react";
 import { Button, Card } from "@/components/ui/primitives";
+import { TyroloLogo } from "@/components/TyroloLogo";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -69,8 +70,8 @@ export default function LoginPage() {
 
       <div className="w-full max-w-md space-y-6">
         <div className="text-center">
-          <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-white text-base font-bold text-black">
-            T
+          <div className="mb-3 flex justify-center">
+            <TyroloLogo size={40} showWordmark={false} />
           </div>
           <h1 className="text-2xl font-semibold tracking-tight text-white">
             Sign in to Tyrolo

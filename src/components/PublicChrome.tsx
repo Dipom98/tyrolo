@@ -9,7 +9,10 @@ const NAV_LINKS = [
   { label: "Features", href: "/features" },
   { label: "Integrations", href: "/integrations" },
   { label: "Pricing", href: "/pricing" },
+  { label: "Docs", href: "/docs" },
+  { label: "Changelog", href: "/changelog" },
   { label: "About", href: "/about" },
+  { label: "Contact", href: "/contact" },
   { label: "Storefront", href: "/c/alex-rivera" },
 ];
 
@@ -158,9 +161,15 @@ export function PublicFooter() {
         </div>
       </div>
 
-      <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-2 border-t border-zinc-900 pt-6 text-[11px] text-zinc-600 sm:flex-row">
+      <div className="mx-auto mt-10 flex max-w-6xl flex-col items-center justify-between gap-3 border-t border-zinc-900 pt-6 text-[11px] text-zinc-600 sm:flex-row">
         <span>© 2026 Tyrolo Creator OS. All rights reserved.</span>
-        <span>Built with Next.js, PostgreSQL, Prisma & S3-compatible storage.</span>
+        <div className="flex flex-wrap items-center gap-5">
+          <Link href="/docs" className="hover:text-white">Docs</Link>
+          <Link href="/changelog" className="hover:text-white">Changelog</Link>
+          <Link href="/contact" className="hover:text-white">Contact</Link>
+          <Link href="/privacy" className="hover:text-white">Privacy</Link>
+          <Link href="/terms" className="hover:text-white">Terms</Link>
+        </div>
       </div>
     </footer>
   );

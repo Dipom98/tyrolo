@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { Plus, DollarSign } from "lucide-react";
+import { Plus, DollarSign, Trash2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Badge, Button, Card } from "@/components/ui/primitives";
 
@@ -105,6 +105,20 @@ export default function MonetisationPage() {
     await load();
   }
 
+  async function recordSale(productId: string) {
+    await fetch("/api/monetisation", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ kind: "SALE", productId }),
+    });
+    await load();
+  }
+
+  async function deleteItem(kind: "PRODUCT" | "SPONSORSHIP", id: string) {
+    await fetch(`/api/monetisation?kind=${kind}&id=${id}`, { method: "DELETE" });
+    await load();
+  }
+
   return (
     <AppShell
       title="Monetisation"
@@ -171,7 +185,19 @@ export default function MonetisationPage() {
                     {p.productType} · {p.salesCount} sales
                   </div>
                 </div>
-                <Badge variant="cyan">${(p.priceCents / 100).toFixed(2)}</Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="cyan">${(p.priceCents / 100).toFixed(2)}</Badge>
+                  <Button size="sm" variant="secondary" onClick={() => recordSale(p.id)}>
+                    + Sale
+                  </Button>
+                  <button
+                    onClick={() => deleteItem("PRODUCT", p.id)}
+                    className="text-zinc-500 hover:text-rose-400"
+                    title="Delete product"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
@@ -226,15 +252,24 @@ export default function MonetisationPage() {
                     ${(s.amountCents / 100).toLocaleString()} · {s.deliverables}
                   </div>
                 </div>
-                <select
-                  value={s.status}
-                  onChange={(e) => updateDealStatus(s.id, e.target.value)}
-                  className="rounded-md border border-zinc-800 bg-black px-2 py-1 text-xs text-white"
-                >
-                  {["LEAD", "NEGOTIATING", "IN_PROGRESS", "DELIVERED", "PAID"].map((st) => (
-                    <option key={st} value={st}>{st}</option>
-                  ))}
-                </select>
+                <div className="flex items-center gap-2">
+                  <select
+                    value={s.status}
+                    onChange={(e) => updateDealStatus(s.id, e.target.value)}
+                    className="rounded-md border border-zinc-800 bg-black px-2 py-1 text-xs text-white"
+                  >
+                    {["LEAD", "NEGOTIATING", "IN_PROGRESS", "DELIVERED", "PAID"].map((st) => (
+                      <option key={st} value={st}>{st}</option>
+                    ))}
+                  </select>
+                  <button
+                    onClick={() => deleteItem("SPONSORSHIP", s.id)}
+                    className="text-zinc-500 hover:text-rose-400"
+                    title="Delete sponsorship"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>

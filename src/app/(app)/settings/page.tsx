@@ -84,19 +84,20 @@ export default function SettingsPage() {
     await load();
   }
 
-  async function saveApiKey(provider: string, isEnabled: boolean) {
+  async function saveApiKey(provider: string, isEnabled: boolean, clearKey = false) {
     await fetch("/api/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         section: "API_CONFIG",
         provider,
-        isEnabled,
-        apiKey: apiKeyInputs[provider] || "",
+        isEnabled: clearKey ? false : isEnabled,
+        apiKey: clearKey ? "" : apiKeyInputs[provider] || "",
+        clearKey,
       }),
     });
     setApiKeyInputs((prev) => ({ ...prev, [provider]: "" }));
-    setNotice(`${provider} configuration saved server-side.`);
+    setNotice(clearKey ? `${provider} key cleared (reverted to Demo Mode).` : `${provider} configuration saved server-side.`);
     await load();
   }
 
@@ -262,6 +263,16 @@ export default function SettingsPage() {
                   >
                     Save
                   </Button>
+                  {cfg.mode === "LIVE" && (
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="danger"
+                      onClick={() => saveApiKey(cfg.provider, false, true)}
+                    >
+                      Clear
+                    </Button>
+                  )}
                 </div>
               </div>
             ))}

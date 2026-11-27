@@ -30,8 +30,10 @@ interface CreatorPageData {
 export default function CreatorPagesBuilder() {
   const [page, setPage] = useState<CreatorPageData | null>(null);
   const [displayName, setDisplayName] = useState("");
+  const [slug, setSlug] = useState("");
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
+  const [isPublished, setIsPublished] = useState(true);
   const [linkTitle, setLinkTitle] = useState("");
   const [linkUrl, setLinkUrl] = useState("");
   const [linkCategory, setLinkCategory] = useState("PRODUCT");
@@ -43,8 +45,10 @@ export default function CreatorPagesBuilder() {
       const d = await res.json();
       setPage(d.page);
       setDisplayName(d.page.displayName);
+      setSlug(d.page.slug);
       setHeadline(d.page.headline);
       setBio(d.page.bio);
+      setIsPublished(Boolean(d.page.isPublished));
     }
   }
 
@@ -57,7 +61,7 @@ export default function CreatorPagesBuilder() {
     const res = await fetch("/api/creator-page", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ displayName, headline, bio }),
+      body: JSON.stringify({ displayName, slug, headline, bio, isPublished }),
     });
     if (res.ok) {
       setSavedNotice(true);
@@ -115,6 +119,25 @@ export default function CreatorPagesBuilder() {
                   placeholder="Display Name"
                   className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
                 />
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-zinc-500">/c/</span>
+                  <input
+                    type="text"
+                    value={slug}
+                    onChange={(e) => setSlug(e.target.value)}
+                    placeholder="your-slug"
+                    className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
+                  />
+                </div>
+                <label className="flex items-center gap-2 text-xs text-zinc-300">
+                  <input
+                    type="checkbox"
+                    checked={isPublished}
+                    onChange={(e) => setIsPublished(e.target.checked)}
+                    className="rounded border-zinc-700 bg-black"
+                  />
+                  Publicly visible at /c/{slug || page.slug}
+                </label>
                 <input
                   type="text"
                   value={headline}

@@ -2,7 +2,10 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import crypto from "node:crypto";
 
-const LOCAL_UPLOAD_DIR = path.join(process.cwd(), "storage", "uploads");
+// Use /tmp on serverless platforms (like Vercel) where process.cwd() is read-only.
+const LOCAL_UPLOAD_DIR = process.env.VERCEL
+  ? path.join("/tmp", "tyrolo-uploads")
+  : path.join(process.cwd(), "storage", "uploads");
 
 export interface StoredObject {
   storageKey: string;
@@ -24,7 +27,6 @@ export async function saveUploadedFile(params: {
   const uniquePrefix = crypto.randomBytes(6).toString("hex");
   const storageKey = `${params.workspaceId}/${uniquePrefix}-${safeName}`;
 
-  // S3-compatible interface ready; defaults to local disk when S3_BUCKET is unset
   await ensureUploadDir();
   const fullPath = path.join(LOCAL_UPLOAD_DIR, storageKey);
   await fs.mkdir(path.dirname(fullPath), { recursive: true });

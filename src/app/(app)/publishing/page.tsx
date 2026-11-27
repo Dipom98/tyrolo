@@ -130,10 +130,24 @@ export default function PublishingPage() {
     await loadAll();
   }
 
+  async function runDueJobs() {
+    const res = await fetch("/api/jobs/run", { method: "POST" });
+    if (res.ok) {
+      const d = await res.json();
+      setFeedback(`Queue worker processed ${d.processedCount} due scheduled post(s).`);
+      await loadAll();
+    }
+  }
+
   return (
     <AppShell
       title="Content Publishing"
       subtitle="Create once, customise per platform, schedule, and monitor delivery status."
+      actions={
+        <Button variant="secondary" size="sm" onClick={runDueJobs}>
+          <Calendar className="h-3.5 w-3.5" /> Process Due Scheduled Jobs
+        </Button>
+      }
     >
       <div className="grid gap-6 lg:grid-cols-5">
         <Card className="p-5 lg:col-span-3">

@@ -52,7 +52,46 @@ export async function POST(req: Request) {
     return NextResponse.json({ sponsorship }, { status: 201 });
   }
 
+  if (body.kind === "SALE" && body.productId) {
+    const product = await prisma.digitalProduct.findFirst({
+      where: { id: String(body.productId), workspaceId },
+    });
+    if (!product) return NextResponse.json({ error: "Product not found" }, { status: 404 });
+
+    await prisma.digitalProduct.update({
+      where: { id: product.id },
+      data: { salesCount: { increment: 1 } },
+    });
+
+    const tx = await prisma.revenueTransaction.create({
+      data: {
+        workspaceId,
+        source: product.productType === "SUBSCRIPTION" ? "SUBSCRIPTION" : "PRODUCT_SALE",
+        description: `${product.title} (Manual / Simulated Sale)`,
+        amountCents: product.priceCents,
+      },
+    });
+    return NextResponse.json({ transaction: tx }, { status: 201 });
+  }
+
   return NextResponse.json({ error: "Invalid monetisation item kind" }, { status: 400 });
+}
+
+export async function DELETE(req: Request) {
+  const auth = await getCurrentAuth();
+  if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const { searchParams } = new URL(req.url);
+  const kind = searchParams.get("kind");
+  const id = searchParams.get("id");
+  if (!id || !kind) return NextResponse.json({ error: "Missing kind or id" }, { status: 400 });
+
+  if (kind === "PRODUCT") {
+    await prisma.digitalProduct.deleteMany({ where: { id, workspaceId: auth.workspace.id } });
+  } else if (kind === "SPONSORSHIP") {
+    await prisma.sponsorship.deleteMany({ where: { id, workspaceId: auth.workspace.id } });
+  }
+  return NextResponse.json({ ok: true });
 }
 
 export async function PATCH(req: Request) {

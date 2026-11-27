@@ -31,7 +31,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Prompt is required" }, { status: 400 });
   }
 
-  const result = generateStudioOutput(toolType, prompt);
+  const result = await generateStudioOutput(auth.workspace.id, toolType, prompt);
 
   const generation = await prisma.aiGeneration.create({
     data: {

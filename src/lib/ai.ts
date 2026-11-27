@@ -1,30 +1,121 @@
 import { prisma } from "./prisma";
 
-export async function getAiModeForWorkspace(workspaceId: string) {
+interface ResolvedAiProvider {
+  provider: "OPENAI" | "ANTHROPIC" | "GEMINI" | "DEMO";
+  apiKey: string | null;
+}
+
+export async function resolveAiProvider(workspaceId: string): Promise<ResolvedAiProvider> {
   const configs = await prisma.apiConfig.findMany({
     where: {
       workspaceId,
       provider: { in: ["OPENAI", "ANTHROPIC", "GEMINI"] },
       isEnabled: true,
+      mode: "LIVE",
     },
   });
 
-  const hasEnvKey = Boolean(
-    process.env.OPENAI_API_KEY || process.env.ANTHROPIC_API_KEY || process.env.GEMINI_API_KEY
-  );
-  const liveConfig = configs.find((c) => c.mode === "LIVE" && c.encryptedKey);
+  for (const name of ["OPENAI", "ANTHROPIC", "GEMINI"] as const) {
+    const dbCfg = configs.find((c) => c.provider === name && c.encryptedKey);
+    if (dbCfg?.encryptedKey) {
+      return { provider: name, apiKey: dbCfg.encryptedKey };
+    }
+  }
 
+  if (process.env.OPENAI_API_KEY) return { provider: "OPENAI", apiKey: process.env.OPENAI_API_KEY };
+  if (process.env.ANTHROPIC_API_KEY) return { provider: "ANTHROPIC", apiKey: process.env.ANTHROPIC_API_KEY };
+  if (process.env.GEMINI_API_KEY) return { provider: "GEMINI", apiKey: process.env.GEMINI_API_KEY };
+
+  return { provider: "DEMO", apiKey: null };
+}
+
+export async function getAiModeForWorkspace(workspaceId: string) {
+  const resolved = await resolveAiProvider(workspaceId);
   return {
-    mode: liveConfig || hasEnvKey ? ("LIVE_READY" as const) : ("DEMO" as const),
-    activeProvider: liveConfig?.provider ?? (hasEnvKey ? "ENV_CONFIGURED" : "TYROLO_DEMO_ENGINE"),
+    mode: resolved.provider === "DEMO" ? ("DEMO" as const) : ("LIVE" as const),
+    activeProvider: resolved.provider,
   };
+}
+
+async function callLiveLlm(params: {
+  provider: "OPENAI" | "ANTHROPIC" | "GEMINI";
+  apiKey: string;
+  systemPrompt: string;
+  userPrompt: string;
+}): Promise<string> {
+  if (params.provider === "OPENAI") {
+    const res = await fetch("https://api.openai.com/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${params.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: "gpt-4o-mini",
+        messages: [
+          { role: "system", content: params.systemPrompt },
+          { role: "user", content: params.userPrompt },
+        ],
+        temperature: 0.7,
+      }),
+    });
+    if (!res.ok) throw new Error(`OpenAI error: ${res.status}`);
+    const data = await res.json();
+    return data.choices?.[0]?.message?.content?.trim() || "No response from OpenAI.";
+  }
+
+  if (params.provider === "ANTHROPIC") {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": params.apiKey,
+        "anthropic-version": "2023-06-01",
+      },
+      body: JSON.stringify({
+        model: "claude-3-5-haiku-latest",
+        max_tokens: 1024,
+        system: params.systemPrompt,
+        messages: [{ role: "user", content: params.userPrompt }],
+      }),
+    });
+    if (!res.ok) throw new Error(`Anthropic error: ${res.status}`);
+    const data = await res.json();
+    return data.content?.[0]?.text?.trim() || "No response from Anthropic.";
+  }
+
+  // GEMINI
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
+      params.apiKey
+    )}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contents: [
+          {
+            role: "user",
+            parts: [{ text: `${params.systemPrompt}\n\nUser request:\n${params.userPrompt}` }],
+          },
+        ],
+      }),
+    }
+  );
+  if (!res.ok) throw new Error(`Gemini error: ${res.status}`);
+  const data = await res.json();
+  return (
+    data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+    "No response from Gemini."
+  );
 }
 
 export async function generateAssistantReply(params: {
   workspaceId: string;
   prompt: string;
 }) {
-  const [accounts, posts, analytics, products, automations] = await Promise.all([
+  const [resolved, accounts, posts, analytics, products, automations] = await Promise.all([
+    resolveAiProvider(params.workspaceId),
     prisma.socialAccount.findMany({ where: { workspaceId: params.workspaceId } }),
     prisma.contentPost.findMany({ where: { workspaceId: params.workspaceId }, take: 5, orderBy: { createdAt: "desc" } }),
     prisma.analyticsSnapshot.findMany({ where: { workspaceId: params.workspaceId }, take: 30, orderBy: { date: "desc" } }),
@@ -37,8 +128,30 @@ export async function generateAssistantReply(params: {
   const totalLikes = analytics.reduce((sum, a) => sum + a.likes, 0);
   const topPlatform = [...accounts].sort((a, b) => b.followersCount - a.followersCount)[0];
   const activeAutomations = automations.filter((a) => a.isActive).length;
-  const q = params.prompt.toLowerCase();
 
+  if (resolved.provider !== "DEMO" && resolved.apiKey) {
+    try {
+      const systemPrompt =
+        `You are Tyrolo AI, an expert creator growth & monetisation strategist. ` +
+        `Live workspace context: ${accounts.length} connected accounts (${totalFollowers.toLocaleString()} total followers, top channel: ${topPlatform?.platform ?? "none"}), ` +
+        `${totalViews.toLocaleString()} recent views, ${totalLikes.toLocaleString()} likes, ${posts.length} recent posts, ` +
+        `${activeAutomations} active Comment-to-DM automations, and ${products.length} digital products. ` +
+        `Be concise, practical, and reference the creator's real numbers.`;
+
+      const liveReply = await callLiveLlm({
+        provider: resolved.provider,
+        apiKey: resolved.apiKey,
+        systemPrompt,
+        userPrompt: params.prompt,
+      });
+
+      return { content: liveReply, mode: "LIVE" as const };
+    } catch (err) {
+      console.error("Live AI fallback to Demo Mode:", err);
+    }
+  }
+
+  const q = params.prompt.toLowerCase();
   let reply = "";
   if (q.includes("analytics") || q.includes("performance") || q.includes("growth") || q.includes("views")) {
     reply = `Based on your workspace data (**Demo Mode**):\n\n` +
@@ -63,7 +176,7 @@ export async function generateAssistantReply(params: {
       `- **Connected Channels:** ${accounts.map((a) => `${a.platform} (${a.handle})`).join(", ") || "None yet"}\n` +
       `- **Recent Posts:** ${posts.length} tracked in Content Publishing\n` +
       `- **Active Automations:** ${activeAutomations} workflows\n\n` +
-      `Ask me about your **analytics growth**, **content ideas**, **comment-to-DM funnels**, or **monetisation strategy**. To switch from Demo Mode to live LLM inference, add an OpenAI, Anthropic, or Gemini API key in **Settings → API Configuration**.`;
+      `Ask me about your **analytics growth**, **content ideas**, **comment-to-DM funnels**, or **monetisation strategy**. To enable live LLM responses, add an OpenAI, Anthropic, or Gemini API key in **Settings → API Configuration**.`;
   }
 
   return {
@@ -72,8 +185,28 @@ export async function generateAssistantReply(params: {
   };
 }
 
-export function generateStudioOutput(toolType: string, prompt: string): { outputText: string; mode: "DEMO" } {
+export async function generateStudioOutput(
+  workspaceId: string,
+  toolType: string,
+  prompt: string
+): Promise<{ outputText: string; mode: "DEMO" | "LIVE" }> {
+  const resolved = await resolveAiProvider(workspaceId);
   const topic = prompt.trim() || "Creator productivity workflow";
+
+  if (resolved.provider !== "DEMO" && resolved.apiKey) {
+    try {
+      const systemPrompt = `You are Tyrolo AI Studio. Generate high-converting, ready-to-publish ${toolType} content for a creator. Keep formatting clean and actionable.`;
+      const outputText = await callLiveLlm({
+        provider: resolved.provider,
+        apiKey: resolved.apiKey,
+        systemPrompt,
+        userPrompt: `Tool: ${toolType}\nTopic/Prompt: ${topic}`,
+      });
+      return { outputText, mode: "LIVE" };
+    } catch (err) {
+      console.error("Live AI Studio fallback to Demo Mode:", err);
+    }
+  }
 
   switch (toolType) {
     case "SCRIPT":
@@ -84,17 +217,17 @@ export function generateStudioOutput(toolType: string, prompt: string): { output
     case "CAPTION":
       return {
         mode: "DEMO",
-        outputText: `[DEMO CAPTIONS — ${topic}]\n\n• Instagram / TikTok:\nStop juggling 5 different creator tools. Create once, grow everywhere. Comment "WORKFLOW" for the full breakdown 👇\n#creator #contentstrategy #workflow\n\n• X (Twitter):\nThe highest-leverage shift I made this year: centralising publishing, analytics, and DM automation in one OS. Here's the exact setup 🧵👇\n\n• YouTube Description:\nIn this video, we break down ${topic} step-by-step, including templates and automation triggers.`,
+        outputText: `[DEMO CAPTIONS — ${topic}]\n\n• Instagram / TikTok:\nStop juggling 5 different creator tools. Create once, grow everywhere. Comment "WORKFLOW" for the full breakdown\n#creator #contentstrategy #workflow\n\n• X (Twitter):\nThe highest-leverage shift I made this year: centralising publishing, analytics, and DM automation in one OS. Here's the exact setup:\n\n• YouTube Description:\nIn this video, we break down ${topic} step-by-step, including templates and automation triggers.`,
       };
     case "THUMBNAIL":
       return {
         mode: "DEMO",
-        outputText: `[DEMO THUMBNAIL CONCEPT — ${topic}]\n\n• Composition: High-contrast subject on right third, bold 3-word text on left ("1 TOOL. 5X REACH.")\n• Palette: Deep obsidian #0B1020 backdrop with electric violet #7657FF rim light and cyan #20C7D9 highlight arrow.\n• Visual Cue: Clean analytics spike + platform icons converging into one hub.`,
+        outputText: `[DEMO THUMBNAIL CONCEPT — ${topic}]\n\n• Composition: High-contrast subject on right third, bold 3-word text on left ("1 TOOL. 5X REACH.")\n• Palette: Crisp high-contrast monochrome with sharp rim light.\n• Visual Cue: Clean analytics spike + platform icons converging into one hub.`,
       };
     case "IMAGE":
       return {
         mode: "DEMO",
-        outputText: `[DEMO IMAGE PROMPT & PREVIEW — ${topic}]\n\nGenerated in Demo Mode (connect an Image API key in Settings for live pixel generation):\nPrompt: "Futuristic minimalist creator studio desk, dark slate #0B1020 ambient lighting, glowing violet #7657FF and cyan #20C7D9 holographic timeline, ultra-sharp editorial photography."`,
+        outputText: `[DEMO IMAGE PROMPT & PREVIEW — ${topic}]\n\nGenerated in Demo Mode (connect an OpenAI/Gemini/Anthropic API key in Settings for live generation):\nPrompt: "Minimalist monochrome creator studio desk, matte black hardware, architectural key lighting, ultra-sharp editorial photography."`,
       };
     default:
       return {

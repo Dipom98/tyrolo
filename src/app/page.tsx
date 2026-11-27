@@ -9,12 +9,14 @@ import {
   FolderKanban,
   Globe,
   LayoutDashboard,
+  Lock,
   Send,
   Settings,
   Share2,
   Sparkles,
   Zap,
 } from "lucide-react";
+import { PublicFooter, PublicHeader } from "@/components/PublicChrome";
 
 const MODULES = [
   {
@@ -79,94 +81,84 @@ const MODULES = [
   },
 ];
 
-const PLANS = [
+const DEEP_DIVES = [
   {
-    name: "Starter",
-    price: "$0",
-    period: "/month",
-    desc: "For solo creators centralising their workflow.",
-    features: [
-      "2 connected social accounts",
-      "Content Library & multi-platform drafts",
-      "Public Creator Page (/c/your-name)",
-      "AI Assistant & AI Studio (Demo Mode)",
+    tag: "01 / Publishing & Library",
+    title: "Upload once. Customise for every feed.",
+    description:
+      "Store raw footage, reels, and thumbnails in your Content Library, then dispatch a single post across YouTube, Instagram, TikTok, X, and LinkedIn with channel-specific titles, captions, and scheduled queues.",
+    points: [
+      "Per-platform caption & title overrides",
+      "Folder organization, tags & instant search",
+      "Transparent Simulated vs. Official API status",
     ],
-    cta: "Start Free",
+    href: "/publishing",
+    cta: "Open Publisher",
   },
   {
-    name: "Pro",
-    price: "$29",
-    period: "/month",
-    desc: "For growing creators automating reach and sales.",
-    highlighted: true,
-    features: [
-      "10 connected social accounts",
-      "Unlimited scheduled posts & queues",
-      "Comment-to-DM keyword automations",
-      "Video Studio FFmpeg resize & subtitles",
-      "Digital product storefront & sponsor CRM",
+    tag: "02 / Automation & Storefront",
+    title: "Turn comments into automated DM funnels.",
+    description:
+      "Detect keywords—and common typos or spelling variations—in comments to automatically send custom DMs and links straight to your public Creator Page or digital product checkout.",
+    points: [
+      "Keyword + spelling-variation matching",
+      "Built-in interactive Comment Trigger Simulator",
+      "Live click & view tracking on /c/your-slug",
     ],
-    cta: "Launch Pro Workspace",
+    href: "/automation",
+    cta: "Explore Automation",
   },
   {
-    name: "Studio",
-    price: "$79",
-    period: "/month",
-    desc: "For creator teams, editors, and media brands.",
-    features: [
-      "Unlimited social channels & team seats",
-      "Bring-your-own OpenAI / Anthropic / Gemini keys",
-      "Official OAuth 2.0 & webhook integrations",
-      "Priority background job queues",
+    tag: "03 / AI & Video Studios",
+    title: "Script, resize, and subtitle in one workspace.",
+    description:
+      "Use AI Assistant to query your live workspace metrics, draft hooks and scripts in AI Studio, and prepare 9:16 vertical cuts with burn-in subtitles and FFmpeg commands in Video Studio.",
+    points: [
+      "Data-aware AI Assistant in Demo or BYOK mode",
+      "5 AI Studio tools (Scripts, Captions, Thumbnails, Images, Ideas)",
+      "16:9, 9:16, 1:1 & 4:5 FFmpeg pipeline builder",
     ],
-    cta: "Start Studio",
+    href: "/video-studio",
+    cta: "Open Video Studio",
+  },
+  {
+    tag: "04 / Monetisation",
+    title: "Track products, subscriptions, and sponsorships.",
+    description:
+      "Manage digital downloads, recurring memberships, and brand sponsorship deals from Lead to Paid—all tied into a unified revenue ledger.",
+    points: [
+      "Digital product & subscription catalog",
+      "Sponsorship CRM (Lead → Negotiating → Paid)",
+      "Stripe-ready workspace billing & revenue ledger",
+    ],
+    href: "/monetisation",
+    cta: "View Monetisation",
+  },
+];
+
+const FAQS = [
+  {
+    q: "Do I need API keys to try Tyrolo?",
+    a: "No. Tyrolo works out of the box with a seeded demo workspace (alex@tyrolo.io), Demo Mode AI responses, and clearly labeled simulated social publishing. When you are ready for live production, add your OpenAI/Anthropic/Gemini and OAuth 2.0 keys in Settings.",
+  },
+  {
+    q: "Does Tyrolo ever fake external social publishing?",
+    a: "Never. Every post target and automation rule explicitly tracks whether it ran in SIMULATED mode or OFFICIAL_API mode, so you always know what was simulated locally versus dispatched to a live platform.",
+  },
+  {
+    q: "Where are my API keys and media stored?",
+    a: "All API keys and OAuth tokens are stored strictly server-side in PostgreSQL and never exposed to frontend client bundles. Media uses an S3-compatible storage interface with local disk fallback.",
+  },
+  {
+    q: "Can I invite editors or analysts to my workspace?",
+    a: "Yes. Under Settings → Team Management, you can invite collaborators with OWNER, ADMIN, EDITOR, or ANALYST roles.",
   },
 ];
 
 export default function HomePage() {
   return (
     <div className="min-h-screen bg-black text-zinc-100">
-      {/* Navbar */}
-      <header className="sticky top-0 z-40 border-b border-zinc-800/80 bg-black/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-7 w-7 items-center justify-center rounded-md bg-white text-xs font-bold text-black">
-              T
-            </div>
-            <span className="text-sm font-semibold tracking-tight text-white">Tyrolo</span>
-          </Link>
-
-          <nav className="hidden items-center gap-7 text-xs font-medium text-zinc-400 md:flex">
-            <a href="#modules" className="transition hover:text-white">
-              Modules
-            </a>
-            <a href="#workflow" className="transition hover:text-white">
-              Workflow
-            </a>
-            <a href="#pricing" className="transition hover:text-white">
-              Pricing
-            </a>
-            <Link href="/c/alex-rivera" className="transition hover:text-white">
-              Example Storefront
-            </Link>
-          </nav>
-
-          <div className="flex items-center gap-2.5">
-            <Link
-              href="/login"
-              className="rounded-lg px-3 py-1.5 text-xs font-medium text-zinc-300 transition hover:text-white"
-            >
-              Sign In
-            </Link>
-            <Link
-              href="/dashboard"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-1.5 text-xs font-semibold text-black transition hover:bg-zinc-200"
-            >
-              Open App <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PublicHeader />
 
       {/* Hero */}
       <section className="border-b border-zinc-900 px-4 pb-20 pt-20 sm:px-6 sm:pt-28">
@@ -196,10 +188,16 @@ export default function HomePage() {
               Try Live Demo <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
-              href="/c/alex-rivera"
+              href="/features"
               className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-5 py-2.5 text-sm font-medium text-zinc-200 transition hover:border-zinc-600 hover:bg-zinc-900"
             >
-              View Public Creator Page
+              Explore All 12 Modules
+            </Link>
+            <Link
+              href="/c/alex-rivera"
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-black px-5 py-2.5 text-sm font-medium text-zinc-400 transition hover:border-zinc-600 hover:text-white"
+            >
+              Public Storefront
             </Link>
           </div>
 
@@ -251,18 +249,75 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 12 Modules */}
-      <section id="modules" className="border-b border-zinc-900 px-4 py-20 sm:px-6">
+      {/* Deep-Dive Workflows */}
+      <section className="border-b border-zinc-900 px-4 py-20 sm:px-6">
         <div className="mx-auto max-w-6xl">
           <div className="mb-12 max-w-2xl">
             <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Twelve modules. One database. Zero tab-switching.
+              Built for the complete creator lifecycle.
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-zinc-400">
-              Every module in Tyrolo shares the same creator workspace, media library, and
-              analytics layer—so a video you trim in Video Studio flows straight into Publishing,
-              Comment-to-DM Automation, and Revenue Tracking.
+              From raw footage and AI scripting to multi-platform scheduling, automated DMs, and
+              digital product sales—every step connects natively.
             </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {DEEP_DIVES.map((item) => (
+              <div
+                key={item.tag}
+                className="flex flex-col justify-between rounded-xl border border-zinc-800 bg-[#0A0A0C] p-6"
+              >
+                <div>
+                  <div className="text-[11px] font-medium uppercase tracking-wider text-zinc-500">
+                    {item.tag}
+                  </div>
+                  <h3 className="mt-2 text-lg font-semibold text-white">{item.title}</h3>
+                  <p className="mt-2 text-xs leading-relaxed text-zinc-400">
+                    {item.description}
+                  </p>
+                  <ul className="mt-4 space-y-2 text-xs text-zinc-300">
+                    {item.points.map((pt) => (
+                      <li key={pt} className="flex items-center gap-2">
+                        <Check className="h-3.5 w-3.5 shrink-0 text-white" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-6 border-t border-zinc-900 pt-4">
+                  <Link
+                    href={item.href}
+                    className="inline-flex items-center gap-1.5 text-xs font-medium text-white hover:underline"
+                  >
+                    {item.cta} <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* 12 Modules */}
+      <section id="modules" className="border-b border-zinc-900 px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-12 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
+                Twelve modules. One database. Zero tab-switching.
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-zinc-400">
+                Every module in Tyrolo shares the same creator workspace, media library, and
+                analytics layer.
+              </p>
+            </div>
+            <Link
+              href="/features"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-white hover:underline"
+            >
+              See full module specs <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -328,81 +383,74 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Pricing */}
-      <section id="pricing" className="border-b border-zinc-900 px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-6xl">
-          <div className="mb-12 text-center">
-            <h2 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">
-              Simple, transparent pricing
-            </h2>
-            <p className="mt-2 text-sm text-zinc-400">
-              Start free in seconds. Upgrade when your creator business scales.
+      {/* Architecture & Security */}
+      <section className="border-b border-zinc-900 px-4 py-16 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 rounded-xl border border-zinc-800 bg-[#0A0A0C] p-7 sm:flex-row sm:items-center">
+          <div className="max-w-xl">
+            <div className="flex items-center gap-2 text-xs font-medium text-white">
+              <Lock className="h-3.5 w-3.5" /> Production-Grade Architecture
+            </div>
+            <h3 className="mt-2 text-lg font-semibold text-white">
+              PostgreSQL persistence, S3 storage, and server-side secret isolation.
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
+              Built on Next.js App Router, Prisma ORM, HTTP-only JWT sessions, and modular
+              adapters for OAuth 2.0, Redis queues, FFmpeg, and Stripe.
             </p>
           </div>
+          <Link
+            href="/integrations"
+            className="shrink-0 rounded-lg border border-zinc-700 bg-black px-4 py-2 text-xs font-medium text-white hover:border-white"
+          >
+            View Integrations
+          </Link>
+        </div>
+      </section>
 
-          <div className="grid gap-6 lg:grid-cols-3">
-            {PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                className={`flex flex-col justify-between rounded-xl border p-6 ${
-                  plan.highlighted
-                    ? "border-white bg-zinc-950"
-                    : "border-zinc-800 bg-[#0A0A0C]"
-                }`}
-              >
-                <div>
-                  <div className="text-sm font-semibold text-white">{plan.name}</div>
-                  <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-3xl font-semibold text-white">{plan.price}</span>
-                    <span className="text-xs text-zinc-500">{plan.period}</span>
-                  </div>
-                  <p className="mt-2 text-xs text-zinc-400">{plan.desc}</p>
-                  <ul className="mt-6 space-y-2.5 text-xs text-zinc-300">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 shrink-0 text-white" />
-                        <span>{f}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <Link
-                  href="/login"
-                  className={`mt-8 block w-full rounded-lg py-2.5 text-center text-xs font-semibold transition ${
-                    plan.highlighted
-                      ? "bg-white text-black hover:bg-zinc-200"
-                      : "border border-zinc-800 bg-black text-white hover:border-zinc-600"
-                  }`}
-                >
-                  {plan.cta}
-                </Link>
+      {/* FAQ */}
+      <section className="border-b border-zinc-900 px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-4xl">
+          <h2 className="mb-8 text-center text-2xl font-semibold tracking-tight text-white">
+            Frequently Asked Questions
+          </h2>
+          <div className="grid gap-4 sm:grid-cols-2">
+            {FAQS.map((item) => (
+              <div key={item.q} className="rounded-xl border border-zinc-800 bg-[#0A0A0C] p-5">
+                <h3 className="text-sm font-semibold text-white">{item.q}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-zinc-400">{item.a}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="px-4 py-10 sm:px-6">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 text-xs text-zinc-500 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-white">Tyrolo</span>
-            <span>· Create once. Grow everywhere.</span>
-          </div>
-          <div className="flex items-center gap-6">
-            <Link href="/login" className="hover:text-white">
-              Sign In
+      {/* Final CTA */}
+      <section className="px-4 py-20 sm:px-6">
+        <div className="mx-auto max-w-3xl text-center">
+          <h2 className="text-3xl font-semibold tracking-tight text-white">
+            Ready to run your creator business in one OS?
+          </h2>
+          <p className="mt-3 text-sm text-zinc-400">
+            Launch the pre-seeded demo workspace in one click or create your own studio.
+          </p>
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2.5 text-sm font-semibold text-black hover:bg-zinc-200"
+            >
+              Try Live Demo <ArrowRight className="h-4 w-4" />
             </Link>
-            <Link href="/dashboard" className="hover:text-white">
-              Dashboard
-            </Link>
-            <Link href="/c/alex-rivera" className="hover:text-white">
-              Demo Storefront
+            <Link
+              href="/pricing"
+              className="inline-flex items-center gap-2 rounded-lg border border-zinc-800 bg-zinc-950 px-5 py-2.5 text-sm font-medium text-white hover:border-zinc-600"
+            >
+              Compare Plans
             </Link>
           </div>
         </div>
-      </footer>
+      </section>
+
+      <PublicFooter />
     </div>
   );
 }

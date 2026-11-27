@@ -1,0 +1,407 @@
+// Tyrolo Creator Operating System - Prisma Schema
+// Configured for SQLite local dev fallback; switch provider to "postgresql" for production PostgreSQL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  avatarUrl    String?
+  role         String   @default("CREATOR")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  memberships WorkspaceMember[]
+  sessions    Session[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Workspace {
+  id                 String   @id @default(cuid())
+  name               String
+  slug               String   @unique
+  plan               String   @default("PRO") // FREE, PRO, STUDIO
+  stripeCustomerId   String?
+  stripeSubId        String?
+  subscriptionStatus String   @default("ACTIVE")
+  timezone           String   @default("UTC")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  members          WorkspaceMember[]
+  socialAccounts   SocialAccount[]
+  folders          ContentFolder[]
+  mediaAssets      MediaAsset[]
+  posts            ContentPost[]
+  analytics        AnalyticsSnapshot[]
+  automations      AutomationRule[]
+  creatorPage      CreatorPage?
+  products         DigitalProduct[]
+  sponsorships     Sponsorship[]
+  transactions     RevenueTransaction[]
+  aiConversations  AiConversation[]
+  aiGenerations    AiGeneration[]
+  videoProjects    VideoProject[]
+  jobs             BackgroundJob[]
+  notifications    Notification[]
+  apiConfigs       ApiConfig[]
+}
+
+model WorkspaceMember {
+  id          String   @id @default(cuid())
+  workspaceId String
+  userId      String?
+  email       String
+  name        String
+  role        String   @default("EDITOR") // OWNER, ADMIN, EDITOR, ANALYST
+  status      String   @default("ACTIVE") // ACTIVE, INVITED
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([workspaceId, email])
+}
+
+model SocialAccount {
+  id             String    @id @default(cuid())
+  workspaceId    String
+  platform       String    // YOUTUBE, INSTAGRAM, TIKTOK, FACEBOOK, X, LINKEDIN
+  handle         String
+  displayName    String
+  avatarUrl      String?
+  connectionMode String    @default("SIMULATED") // SIMULATED, OAUTH_CONNECTED
+  status         String    @default("CONNECTED") // CONNECTED, EXPIRED, DISCONNECTED
+  followersCount Int       @default(0)
+  accessToken    String?   // Server-side only, never returned in API responses
+  refreshToken   String?
+  tokenExpiresAt DateTime?
+  scopes         String    @default("[]")
+  lastSyncedAt   DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  workspace   Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  postTargets PostTarget[]
+  analytics   AnalyticsSnapshot[]
+}
+
+model ContentFolder {
+  id          String   @id @default(cuid())
+  workspaceId String
+  name        String
+  color       String   @default("#7657FF")
+  createdAt   DateTime @default(now())
+
+  workspace Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  assets    MediaAsset[]
+}
+
+model MediaAsset {
+  id           String   @id @default(cuid())
+  workspaceId  String
+  folderId     String?
+  title        String
+  fileName     String
+  storageKey   String
+  publicUrl    String
+  mimeType     String
+  mediaType    String   // VIDEO, IMAGE, AUDIO
+  sizeBytes    Int      @default(0)
+  durationSec  Float?
+  width        Int?
+  height       Int?
+  tags         String   @default("[]")
+  metadataJson String   @default("{}")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  folder        ContentFolder? @relation(fields: [folderId], references: [id], onDelete: SetNull)
+  posts         ContentPost[]
+  videoProjects VideoProject[]
+}
+
+model ContentPost {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  mediaAssetId String?
+  title        String
+  baseCaption  String
+  status       String    @default("DRAFT") // DRAFT, SCHEDULED, PROCESSING, SIMULATED_PUBLISHED, PUBLISHED, FAILED
+  scheduledAt  DateTime?
+  publishedAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  workspace  Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  mediaAsset MediaAsset?  @relation(fields: [mediaAssetId], references: [id], onDelete: SetNull)
+  targets    PostTarget[]
+}
+
+model PostTarget {
+  id              String    @id @default(cuid())
+  postId          String
+  socialAccountId String
+  platform        String
+  customTitle     String?
+  customCaption   String?
+  tags            String    @default("[]")
+  settingsJson    String    @default("{}")
+  deliveryMode    String    @default("SIMULATED") // SIMULATED, OFFICIAL_API
+  status          String    @default("PENDING")   // PENDING, SCHEDULED, SIMULATED_SENT, PUBLISHED, FAILED
+  externalPostId  String?
+  errorMessage    String?
+  publishedAt     DateTime?
+  createdAt       DateTime  @default(now())
+
+  post          ContentPost   @relation(fields: [postId], references: [id], onDelete: Cascade)
+  socialAccount SocialAccount @relation(fields: [socialAccountId], references: [id], onDelete: Cascade)
+}
+
+model AnalyticsSnapshot {
+  id              String   @id @default(cuid())
+  workspaceId     String
+  socialAccountId String?
+  platform        String
+  date            DateTime
+  views           Int      @default(0)
+  likes           Int      @default(0)
+  comments        Int      @default(0)
+  shares          Int      @default(0)
+  followers       Int      @default(0)
+  engagementRate  Float    @default(0)
+  watchTimeMins   Int      @default(0)
+  createdAt       DateTime @default(now())
+
+  workspace     Workspace      @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  socialAccount SocialAccount? @relation(fields: [socialAccountId], references: [id], onDelete: SetNull)
+}
+
+model AutomationRule {
+  id                 String   @id @default(cuid())
+  workspaceId        String
+  name               String
+  platform           String   // INSTAGRAM, YOUTUBE, TIKTOK, FACEBOOK, X
+  triggerType        String   @default("COMMENT_KEYWORD") // COMMENT_KEYWORD, DM_KEYWORD, STORY_REPLY
+  keywords           String   @default("[]") // JSON array
+  spellingVariations String   @default("[]") // JSON array
+  dmMessage          String
+  publicReply        String?
+  customLink         String?
+  isActive           Boolean  @default(true)
+  executionMode      String   @default("SIMULATED") // SIMULATED, OFFICIAL_WEBHOOK
+  triggersCount      Int      @default(0)
+  conversionsCount   Int      @default(0)
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  workspace Workspace       @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  logs      AutomationLog[]
+}
+
+model AutomationLog {
+  id           String   @id @default(cuid())
+  ruleId       String
+  incomingText String
+  matchedTerm  String
+  recipient    String
+  status       String   @default("SIMULATED_SENT")
+  createdAt    DateTime @default(now())
+
+  rule AutomationRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+}
+
+model CreatorPage {
+  id          String   @id @default(cuid())
+  workspaceId String   @unique
+  slug        String   @unique
+  displayName String
+  headline    String
+  bio         String
+  avatarUrl   String?
+  accentColor String   @default("#7657FF")
+  isPublished Boolean  @default(true)
+  viewsCount  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace         @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  links     CreatorPageLink[]
+}
+
+model CreatorPageLink {
+  id            String   @id @default(cuid())
+  creatorPageId String
+  title         String
+  url           String
+  category      String   @default("SOCIAL") // SOCIAL, PRODUCT, AFFILIATE, PROMO
+  badge         String?
+  clicksCount   Int      @default(0)
+  sortOrder     Int      @default(0)
+  isActive      Boolean  @default(true)
+
+  creatorPage CreatorPage @relation(fields: [creatorPageId], references: [id], onDelete: Cascade)
+}
+
+model DigitalProduct {
+  id          String   @id @default(cuid())
+  workspaceId String
+  title       String
+  description String
+  priceCents  Int
+  currency    String   @default("USD")
+  productType String   @default("DIGITAL_DOWNLOAD") // DIGITAL_DOWNLOAD, COURSE, SUBSCRIPTION, PRESET
+  salesCount  Int      @default(0)
+  isPublished Boolean  @default(true)
+  checkoutUrl String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model Sponsorship {
+  id           String    @id @default(cuid())
+  workspaceId  String
+  brandName    String
+  campaignName String
+  amountCents  Int
+  status       String    @default("IN_PROGRESS") // LEAD, NEGOTIATING, IN_PROGRESS, DELIVERED, PAID
+  deliverables String
+  dueDate      DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model RevenueTransaction {
+  id          String   @id @default(cuid())
+  workspaceId String
+  source      String   // PRODUCT_SALE, SUBSCRIPTION, AFFILIATE, SPONSORSHIP
+  description String
+  amountCents Int
+  currency    String   @default("USD")
+  status      String   @default("COMPLETED")
+  occurredAt  DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model AiConversation {
+  id          String   @id @default(cuid())
+  workspaceId String
+  title       String
+  mode        String   @default("DEMO")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  messages  AiMessage[]
+}
+
+model AiMessage {
+  id             String   @id @default(cuid())
+  conversationId String
+  role           String   // USER, ASSISTANT
+  content        String
+  mode           String   @default("DEMO")
+  createdAt      DateTime @default(now())
+
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+}
+
+model AiGeneration {
+  id           String   @id @default(cuid())
+  workspaceId  String
+  toolType     String   // SCRIPT, IMAGE, THUMBNAIL, CAPTION, IDEAS
+  prompt       String
+  outputText   String?
+  outputAsset  String?
+  mode         String   @default("DEMO")
+  createdAt    DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model VideoProject {
+  id             String   @id @default(cuid())
+  workspaceId    String
+  sourceAssetId  String?
+  title          String
+  aspectRatio    String   @default("16:9") // 16:9, 9:16, 1:1, 4:5
+  trimStartSec   Float    @default(0)
+  trimEndSec     Float    @default(30)
+  subtitlesJson  String   @default("[]")
+  filtersJson    String   @default("{}")
+  status         String   @default("DRAFT") // DRAFT, QUEUED, PROCESSING, READY, SIMULATED_READY
+  ffmpegCommand  String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  sourceAsset MediaAsset? @relation(fields: [sourceAssetId], references: [id], onDelete: SetNull)
+}
+
+model BackgroundJob {
+  id          String    @id @default(cuid())
+  workspaceId String
+  queueName   String    // PUBLISHING, VIDEO_PROCESSING, ANALYTICS_SYNC, AUTOMATION
+  payloadJson String
+  status      String    @default("PENDING") // PENDING, PROCESSING, COMPLETED, FAILED
+  attempts    Int       @default(0)
+  resultJson  String?
+  error       String?
+  runAt       DateTime  @default(now())
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model Notification {
+  id          String   @id @default(cuid())
+  workspaceId String
+  title       String
+  body        String
+  category    String   @default("SYSTEM") // PUBLISHING, AUTOMATION, MONETISATION, SYSTEM
+  isRead      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+}
+
+model ApiConfig {
+  id          String   @id @default(cuid())
+  workspaceId String
+  provider    String   // OPENAI, ANTHROPIC, GEMINI, YOUTUBE_OAUTH, META_OAUTH, TIKTOK_OAUTH, X_OAUTH, STRIPE, S3
+  isEnabled   Boolean  @default(false)
+  mode        String   @default("DEMO") // DEMO, LIVE
+  maskedKey   String?
+  encryptedKey String? // Server-side only
+  configJson  String   @default("{}")
+  updatedAt   DateTime @updatedAt
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, provider])
+}

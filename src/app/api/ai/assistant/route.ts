@@ -2,26 +2,33 @@ import { NextResponse } from "next/server";
 import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generateAssistantReply, getAiModeForWorkspace } from "@/lib/ai";
+import { checkPlanQuota } from "@/lib/plans";
 
 export async function GET() {
   const auth = await getCurrentAuth();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const [modeInfo, conversations] = await Promise.all([
+  const [modeInfo, conversations, quota] = await Promise.all([
     getAiModeForWorkspace(auth.workspace.id),
     prisma.aiConversation.findMany({
       where: { workspaceId: auth.workspace.id },
       include: { messages: { orderBy: { createdAt: "asc" } } },
       orderBy: { updatedAt: "desc" },
     }),
+    checkPlanQuota(auth.workspace.id, auth.workspace.plan, "AI"),
   ]);
 
-  return NextResponse.json({ modeInfo, conversations });
+  return NextResponse.json({ modeInfo, conversations, quota });
 }
 
 export async function POST(req: Request) {
   const auth = await getCurrentAuth();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const quota = await checkPlanQuota(auth.workspace.id, auth.workspace.plan, "AI");
+  if (!quota.allowed) {
+    return NextResponse.json({ error: quota.reason, upgradeRequired: true, quota }, { status: 403 });
+  }
 
   const body = await req.json();
   const message = String(body.message || "").trim();

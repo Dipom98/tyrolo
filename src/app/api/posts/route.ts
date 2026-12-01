@@ -4,6 +4,7 @@ import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { dispatchToPlatform } from "@/lib/integrations/social";
 import { completeJob, enqueueJob } from "@/lib/queue";
+import { checkPlanQuota } from "@/lib/plans";
 
 const createPostSchema = z.object({
   title: z.string().min(2).max(160),
@@ -61,6 +62,12 @@ export async function POST(req: Request) {
   }
 
   const workspaceId = auth.workspace.id;
+  if (parsed.data.mode === "SCHEDULE" || parsed.data.mode === "PUBLISH_NOW") {
+    const quota = await checkPlanQuota(workspaceId, auth.workspace.plan, "SCHEDULE");
+    if (!quota.allowed) {
+      return NextResponse.json({ error: quota.reason, upgradeRequired: true, quota }, { status: 403 });
+    }
+  }
   const accountIds = parsed.data.targets.map((t) => t.socialAccountId);
   const accounts = await prisma.socialAccount.findMany({
     where: { id: { in: accountIds }, workspaceId },

@@ -28,6 +28,8 @@ export default function AiStudioPage() {
   const [generations, setGenerations] = useState<Generation[]>([]);
   const [mode, setMode] = useState("DEMO");
   const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [quotaInfo, setQuotaInfo] = useState<{ used: number; limit: number; planName: string } | null>(null);
 
   async function load() {
     const res = await fetch("/api/ai/studio");
@@ -35,6 +37,7 @@ export default function AiStudioPage() {
       const d = await res.json();
       setMode(d.modeInfo?.mode || "DEMO");
       setGenerations(d.generations || []);
+      if (d.quota) setQuotaInfo(d.quota);
     }
   }
 
@@ -46,6 +49,7 @@ export default function AiStudioPage() {
     e.preventDefault();
     if (!prompt.trim()) return;
     setLoading(true);
+    setErrorMsg(null);
     const res = await fetch("/api/ai/studio", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -55,6 +59,9 @@ export default function AiStudioPage() {
     if (res.ok) {
       setPrompt("");
       await load();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      setErrorMsg(err.error || "Unable to generate AI output.");
     }
   }
 
@@ -62,8 +69,24 @@ export default function AiStudioPage() {
     <AppShell
       title="AI Studio"
       subtitle="Generate scripts, captions, thumbnails, image prompts, and viral content ideas."
-      actions={<Badge variant="cyan">{mode} Mode</Badge>}
+      actions={
+        <div className="flex items-center gap-2">
+          {quotaInfo && (
+            <Badge variant={quotaInfo.limit === 0 ? "danger" : "default"}>
+              {quotaInfo.limit === 0
+                ? `${quotaInfo.planName}: AI Locked`
+                : `${quotaInfo.used}/${quotaInfo.limit >= 999999 ? "∞" : quotaInfo.limit} AI credits`}
+            </Badge>
+          )}
+          <Badge variant="cyan">{mode} Mode</Badge>
+        </div>
+      }
     >
+      {errorMsg && (
+        <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          {errorMsg}
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-3">
         <Card className="p-5">
           <h2 className="text-sm font-semibold text-white">Creative Generator</h2>

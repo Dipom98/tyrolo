@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { checkPlanQuota } from "@/lib/plans";
 
 const createRuleSchema = z.object({
   name: z.string().min(2).max(100),
@@ -84,6 +85,11 @@ export async function POST(req: Request) {
   const parsed = createRuleSchema.safeParse(body);
   if (!parsed.success) {
     return NextResponse.json({ error: "Invalid automation rule payload" }, { status: 400 });
+  }
+
+  const quota = await checkPlanQuota(auth.workspace.id, auth.workspace.plan, "AUTOMATION");
+  if (!quota.allowed) {
+    return NextResponse.json({ error: quota.reason, upgradeRequired: true, quota }, { status: 403 });
   }
 
   const rule = await prisma.automationRule.create({

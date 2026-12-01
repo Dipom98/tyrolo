@@ -6,10 +6,15 @@ const prisma = new PrismaClient();
 async function main() {
   const existing = await prisma.user.findUnique({
     where: { email: "alex@tyrolo.io" },
+    include: { memberships: { include: { workspace: true } } },
   });
 
   if (existing) {
-    console.log("Seed data already exists for alex@tyrolo.io");
+    console.log("Seed data already exists for alex@tyrolo.io — ensuring marketplace & community seed...");
+    const existingWs = existing.memberships[0]?.workspace;
+    if (existingWs) {
+      await seedMarketplaceAndCommunity(existingWs);
+    }
     return;
   }
 
@@ -593,7 +598,195 @@ async function main() {
     })),
   });
 
-  console.log("Tyrolo seed complete! Demo login: alex@tyrolo.io / TyroloDemo2026!");
+  await seedMarketplaceAndCommunity(workspace);
+
+  console.log("Tyrolo seed complete! Demo creator: alex@tyrolo.io / TyroloDemo2026! | Demo brand: brand@luminalabs.io / TyroloBrand2026!");
+}
+
+async function seedMarketplaceAndCommunity(creatorWorkspace) {
+  let brandUser = await prisma.user.findUnique({ where: { email: "brand@luminalabs.io" } });
+  let brandWorkspace;
+
+  if (!brandUser) {
+    const brandHash = await bcrypt.hash("TyroloBrand2026!", 10);
+    brandUser = await prisma.user.create({
+      data: {
+        email: "brand@luminalabs.io",
+        name: "Sarah Jenkins (Lumina Labs)",
+        passwordHash: brandHash,
+        role: "BRAND",
+      },
+    });
+    brandWorkspace = await prisma.workspace.create({
+      data: {
+        name: "Lumina Labs",
+        slug: "lumina-labs",
+        accountType: "BRAND",
+        companyName: "Lumina Labs Inc.",
+        nicheCategory: "Tech & SaaS",
+        websiteUrl: "https://luminalabs.io",
+        bio: "Next-gen creator hardware & studio lighting.",
+        plan: "BRAND_FREE",
+      },
+    });
+    await prisma.workspaceMember.create({
+      data: {
+        workspaceId: brandWorkspace.id,
+        userId: brandUser.id,
+        email: brandUser.email,
+        name: brandUser.name,
+        role: "OWNER",
+        status: "ACTIVE",
+      },
+    });
+  } else {
+    const m = await prisma.workspaceMember.findFirst({
+      where: { userId: brandUser.id },
+      include: { workspace: true },
+    });
+    brandWorkspace = m?.workspace;
+  }
+
+  if (!brandWorkspace) return;
+
+  const dealCount = await prisma.brandDeal.count();
+  if (dealCount === 0) {
+    await prisma.brandDeal.create({
+      data: {
+        brandWorkspaceId: brandWorkspace.id,
+        title: "Lumina KeyLight Pro Launch Integration",
+        description:
+          "Looking for tech and studio setup creators to showcase the new Lumina KeyLight Pro in a 60-second YouTube integration or Reel.",
+        category: "Tech & SaaS",
+        platform: "YOUTUBE",
+        budgetCents: 350000,
+        minFollowers: 25000,
+        deliverables: "1x 60s dedicated segment + pinned link",
+        status: "OPEN",
+      },
+    });
+
+    await prisma.brandDeal.create({
+      data: {
+        brandWorkspaceId: brandWorkspace.id,
+        title: "Creator Desk Makeover Series (TikTok & IG)",
+        description:
+          "Seeking lifestyle and productivity creators for short-form desk transformation videos featuring Lumina accessories.",
+        category: "Lifestyle",
+        platform: "INSTAGRAM",
+        budgetCents: 180000,
+        minFollowers: 10000,
+        deliverables: "2x Reels/TikToks with product tag",
+        status: "OPEN",
+      },
+    });
+
+    const directDeal = await prisma.brandDeal.create({
+      data: {
+        brandWorkspaceId: brandWorkspace.id,
+        title: "Exclusive Direct Offer: Lumina Studio Desk Tour",
+        description:
+          "We loved your recent creator OS workflow video and want to invite you directly for our Q4 flagship desk campaign.",
+        category: "Tech & SaaS",
+        platform: "YOUTUBE",
+        budgetCents: 420000,
+        minFollowers: 100000,
+        deliverables: "1x Dedicated YouTube Video + 2x Shorts",
+        status: "OPEN",
+        isDirectOffer: true,
+        targetCreatorWorkspaceId: creatorWorkspace.id,
+      },
+    });
+
+    await prisma.brandDealApplication.create({
+      data: {
+        dealId: directDeal.id,
+        creatorWorkspaceId: creatorWorkspace.id,
+        initiatedBy: "BRAND",
+        pitch: "Hi Alex! Your audience in Tech & SaaS (500K+ reach) is a great fit for our Q4 launch.",
+        proposedAmountCents: 420000,
+        status: "PENDING",
+      },
+    });
+  }
+
+  const clipCount = await prisma.clippingCampaign.count();
+  if (clipCount === 0) {
+    await prisma.clippingCampaign.create({
+      data: {
+        ownerWorkspaceId: brandWorkspace.id,
+        title: "Lumina Podcast Highlight Clips ($2 / 1K Views)",
+        description:
+          "Clip the best 30-45 second lighting & studio tips from our Creator Founders podcast. Auto-captions required.",
+        sourceVideoUrl: "https://youtube.com/watch?v=lumina-founders-ep12",
+        category: "Tech & SaaS",
+        allowedPlatforms: JSON.stringify(["TIKTOK", "YOUTUBE", "INSTAGRAM"]),
+        minFollowers: 1000,
+        totalBudgetCents: 500000,
+        payoutPer1kViewsCents: 200,
+        flatPerClipCents: 2500,
+        guidelines: "Include dynamic captions, 9:16 vertical crop, and tag @luminalabs.",
+        status: "ACTIVE",
+      },
+    });
+
+    await prisma.clippingCampaign.create({
+      data: {
+        ownerWorkspaceId: creatorWorkspace.id,
+        title: "Alex Rivera Tech Shorts Clipping Bounty",
+        description:
+          "Repurpose my 45-minute Creator OS Deep Dive into punchy 9:16 workflow hooks. Great for rising clippers!",
+        sourceVideoUrl: "https://youtube.com/watch?v=alex-creator-os-deepdive",
+        category: "Tech & SaaS",
+        allowedPlatforms: JSON.stringify(["TIKTOK", "YOUTUBE"]),
+        minFollowers: 0,
+        totalBudgetCents: 150000,
+        payoutPer1kViewsCents: 150,
+        flatPerClipCents: 1500,
+        guidelines: "Focus on the first 3 seconds hook. No watermarks.",
+        status: "ACTIVE",
+      },
+    });
+  }
+
+  const postCount = await prisma.communityPost.count();
+  if (postCount === 0) {
+    const p1 = await prisma.communityPost.create({
+      data: {
+        workspaceId: creatorWorkspace.id,
+        authorName: "Alex Rivera",
+        category: "Tech & SaaS",
+        followerTier: "500K+",
+        postType: "IDEA",
+        title: "What 3-second hooks are working best for SaaS reviews right now?",
+        body: "We tested 12 different openings this month. Starting with the problem cost ('You are wasting $180/mo on 6 tools') outperformed gear B-roll by 3.2x.",
+        likesCount: 14,
+      },
+    });
+
+    await prisma.communityReply.create({
+      data: {
+        postId: p1.id,
+        workspaceId: creatorWorkspace.id,
+        authorName: "Alex Rivera",
+        authorTier: "500K+",
+        body: "Happy to swap thumbnail feedback with other Tech & SaaS creators in this tier!",
+      },
+    });
+
+    await prisma.communityPost.create({
+      data: {
+        workspaceId: creatorWorkspace.id,
+        authorName: "Alex Rivera",
+        category: "Tech & SaaS",
+        followerTier: "10K-100K",
+        postType: "COLLAB",
+        title: "Looking for 2 video editors/clippers to co-produce a Productivity Series",
+        body: "Splitting Shorts revenue and cross-promoting via Creator Pages. Drop your niche and links below.",
+        likesCount: 8,
+      },
+    });
+  }
 }
 
 main()

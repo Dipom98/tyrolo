@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { deleteStoredFile, saveUploadedFile } from "@/lib/storage";
+import { checkPlanQuota } from "@/lib/plans";
 
 export async function GET(req: Request) {
   const auth = await getCurrentAuth();
@@ -57,6 +58,10 @@ export async function POST(req: Request) {
   }
 
   const formData = await req.formData();
+  const quota = await checkPlanQuota(auth.workspace.id, auth.workspace.plan, "UPLOAD");
+  if (!quota.allowed) {
+    return NextResponse.json({ error: quota.reason, upgradeRequired: true, quota }, { status: 403 });
+  }
   const file = formData.get("file");
   const title = String(formData.get("title") || "").trim();
   const folderId = formData.get("folderId") ? String(formData.get("folderId")) : null;

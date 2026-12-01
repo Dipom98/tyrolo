@@ -119,11 +119,11 @@ const MODULE_DETAILS = [
   {
     icon: Settings,
     category: "Business",
-    name: "12. Settings & API Configuration",
+    name: "12. Brand Deals, Clipping & Community",
     description:
-      "Control workspace profile, Stripe-ready subscription plans, team member roles, and server-side API keys.",
-    bullets: ["Team invites & role-based access", "Starter / Pro / Studio plan management", "Server-side masked API key storage"],
-    href: "/settings",
+      "Apply to brand sponsorships, accept direct brand invitations, join clipping bounties, and collaborate in follower-tiered creator communities.",
+    bullets: ["Free Brand Portal & Creator Discovery", "Clipping Marketplace & automated payouts", "Category & follower-tier Community rooms"],
+    href: "/brand-deals",
   },
 ];
 

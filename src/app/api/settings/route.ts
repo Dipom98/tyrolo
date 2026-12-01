@@ -49,18 +49,28 @@ export async function PATCH(req: Request) {
       data: {
         name: String(body.workspaceName || auth.workspace.name),
         timezone: String(body.timezone || auth.workspace.timezone),
+        nicheCategory: body.nicheCategory ? String(body.nicheCategory) : undefined,
+        companyName: body.companyName !== undefined ? String(body.companyName) : undefined,
+        websiteUrl: body.websiteUrl !== undefined ? String(body.websiteUrl) : undefined,
+        bio: body.bio !== undefined ? String(body.bio) : undefined,
       },
     });
     return NextResponse.json({ ok: true });
   }
 
   if (body.section === "PLAN") {
-    const plan = String(body.plan || "PRO");
+    const rawPlan = String(body.plan || "PRO").toUpperCase();
+    const allowedPlans = ["FREE", "PRO", "PREMIUM", "STUDIO", "CUSTOM", "BRAND_FREE"];
+    const plan = allowedPlans.includes(rawPlan)
+      ? rawPlan === "STUDIO"
+        ? "PREMIUM"
+        : rawPlan
+      : "PRO";
     await prisma.workspace.update({
       where: { id: auth.workspace.id },
       data: { plan },
     });
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, plan });
   }
 
   if (body.section === "API_CONFIG") {

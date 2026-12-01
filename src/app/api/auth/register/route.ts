@@ -8,6 +8,9 @@ const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8).max(128),
   workspaceName: z.string().min(2).max(80).optional(),
+  accountType: z.enum(["CREATOR", "BRAND"]).optional().default("CREATOR"),
+  nicheCategory: z.string().min(2).max(60).optional(),
+  companyName: z.string().min(2).max(100).optional(),
 });
 
 export async function POST(req: Request) {
@@ -27,26 +30,34 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "An account with this email already exists." }, { status: 409 });
     }
 
+    const accountType = parsed.data.accountType ?? "CREATOR";
     const passwordHash = await hashPassword(parsed.data.password);
-    const slugBase = (parsed.data.workspaceName || parsed.data.name)
+    const slugBase = (parsed.data.companyName || parsed.data.workspaceName || parsed.data.name)
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "");
-    const slug = `${slugBase || "creator"}-${Date.now().toString(36).slice(-4)}`;
+    const slug = `${slugBase || "workspace"}-${Date.now().toString(36).slice(-4)}`;
 
     const user = await prisma.user.create({
       data: {
         email,
         name: parsed.data.name,
         passwordHash,
+        role: accountType,
       },
     });
 
     const workspace = await prisma.workspace.create({
       data: {
-        name: parsed.data.workspaceName || `${parsed.data.name}'s Studio`,
+        name:
+          parsed.data.workspaceName ||
+          parsed.data.companyName ||
+          (accountType === "BRAND" ? `${parsed.data.name} Brand` : `${parsed.data.name}'s Studio`),
         slug,
-        plan: "FREE",
+        accountType,
+        nicheCategory: parsed.data.nicheCategory || "Tech & SaaS",
+        companyName: accountType === "BRAND" ? parsed.data.companyName || parsed.data.workspaceName || parsed.data.name : null,
+        plan: accountType === "BRAND" ? "BRAND_FREE" : "FREE",
       },
     });
 
@@ -61,21 +72,26 @@ export async function POST(req: Request) {
       },
     });
 
-    await prisma.creatorPage.create({
-      data: {
-        workspaceId: workspace.id,
-        slug,
-        displayName: user.name,
-        headline: "Digital Creator & Educator",
-        bio: "Welcome to my official Tyrolo Creator Page.",
-      },
-    });
+    if (accountType === "CREATOR") {
+      await prisma.creatorPage.create({
+        data: {
+          workspaceId: workspace.id,
+          slug,
+          displayName: user.name,
+          headline: "Digital Creator & Educator",
+          bio: "Welcome to my official Tyrolo Creator Page.",
+        },
+      });
+    }
 
     await prisma.notification.create({
       data: {
         workspaceId: workspace.id,
-        title: "Welcome to Tyrolo",
-        body: "Your creator workspace is ready. Connect a social account or upload your first media asset.",
+        title: accountType === "BRAND" ? "Welcome to Tyrolo Brand Portal" : "Welcome to Tyrolo",
+        body:
+          accountType === "BRAND"
+            ? "Your free Brand account is ready. Post brand deals, launch clipping campaigns, and invite qualified creators."
+            : "Your creator workspace is ready. Connect up to 3 accounts on Free, join the Community, or apply to Brand Deals.",
         category: "SYSTEM",
       },
     });
@@ -84,8 +100,9 @@ export async function POST(req: Request) {
 
     return NextResponse.json(
       {
-        user: { id: user.id, email: user.email, name: user.name },
+        user: { id: user.id, email: user.email, name: user.name, role: user.role },
         workspaceId: workspace.id,
+        accountType,
       },
       { status: 201 }
     );

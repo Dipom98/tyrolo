@@ -33,6 +33,7 @@ export default function LibraryPage() {
   const [uploadTags, setUploadTags] = useState("");
   const [uploadFile, setUploadFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   async function load() {
     const params = new URLSearchParams();
@@ -69,18 +70,24 @@ export default function LibraryPage() {
     e.preventDefault();
     if (!uploadFile) return;
     setUploading(true);
+    setUploadError(null);
     const fd = new FormData();
     fd.append("file", uploadFile);
     fd.append("title", uploadTitle || uploadFile.name);
     fd.append("tags", uploadTags);
     if (activeFolder) fd.append("folderId", activeFolder);
 
-    await fetch("/api/media", { method: "POST", body: fd });
+    const res = await fetch("/api/media", { method: "POST", body: fd });
     setUploading(false);
-    setUploadFile(null);
-    setUploadTitle("");
-    setUploadTags("");
-    await load();
+    if (res.ok) {
+      setUploadFile(null);
+      setUploadTitle("");
+      setUploadTags("");
+      await load();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      setUploadError(err.error || "Unable to upload media.");
+    }
   }
 
   async function deleteAsset(id: string) {
@@ -93,6 +100,11 @@ export default function LibraryPage() {
       title="Content Library"
       subtitle="Central S3-compatible media storage with folders, search, and reusable assets."
     >
+      {uploadError && (
+        <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          {uploadError}
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-4">
         <div className="space-y-4">
           <Card className="p-4">

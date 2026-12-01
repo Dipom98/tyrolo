@@ -25,6 +25,8 @@ export default function AiAssistantPage() {
   const [activeId, setActiveId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [quotaInfo, setQuotaInfo] = useState<{ used: number; limit: number; planName: string } | null>(null);
 
   async function load(selectId?: string) {
     const res = await fetch("/api/ai/assistant");
@@ -32,6 +34,7 @@ export default function AiAssistantPage() {
       const d = await res.json();
       setMode(d.modeInfo?.mode || "DEMO");
       setConversations(d.conversations || []);
+      if (d.quota) setQuotaInfo(d.quota);
       if (selectId) setActiveId(selectId);
       else if (!activeId && d.conversations?.[0]?.id) setActiveId(d.conversations[0].id);
     }
@@ -48,6 +51,7 @@ export default function AiAssistantPage() {
     e.preventDefault();
     if (!input.trim()) return;
     setSending(true);
+    setErrorMsg(null);
     const res = await fetch("/api/ai/assistant", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -58,6 +62,9 @@ export default function AiAssistantPage() {
       const d = await res.json();
       setInput("");
       await load(d.conversationId);
+    } else {
+      const err = await res.json().catch(() => ({}));
+      setErrorMsg(err.error || "Unable to send AI message.");
     }
   }
 
@@ -67,6 +74,13 @@ export default function AiAssistantPage() {
       subtitle="Data-aware creator strategist analysing your channels, posts, and revenue."
       actions={
         <div className="flex items-center gap-2">
+          {quotaInfo && (
+            <Badge variant={quotaInfo.limit === 0 ? "danger" : "default"}>
+              {quotaInfo.limit === 0
+                ? `${quotaInfo.planName}: AI Locked`
+                : `${quotaInfo.used}/${quotaInfo.limit >= 999999 ? "∞" : quotaInfo.limit} AI credits`}
+            </Badge>
+          )}
           <Badge variant={mode === "DEMO" ? "cyan" : "success"}>
             {mode === "DEMO" ? "Demo Mode Active" : "Live Provider Ready"}
           </Badge>
@@ -76,6 +90,11 @@ export default function AiAssistantPage() {
         </div>
       }
     >
+      {errorMsg && (
+        <div className="mb-5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3 text-xs text-amber-200">
+          {errorMsg}
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-4">
         <Card className="p-4">
           <div className="mb-3 flex items-center justify-between">

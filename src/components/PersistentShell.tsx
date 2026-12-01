@@ -24,14 +24,24 @@ import {
   LogOut,
   Menu,
   X,
+  Briefcase,
+  Scissors,
+  Users,
 } from "lucide-react";
 
 interface AuthInfo {
-  user: { id: string; name: string; email: string };
-  workspace: { id: string; name: string; slug: string; plan: string };
+  user: { id: string; name: string; email: string; role?: string };
+  workspace: {
+    id: string;
+    name: string;
+    slug: string;
+    plan: string;
+    accountType?: string;
+    nicheCategory?: string;
+  };
 }
 
-const NAV_GROUPS = [
+const CREATOR_NAV_GROUPS = [
   {
     label: "Core",
     items: [
@@ -47,6 +57,7 @@ const NAV_GROUPS = [
       { label: "Analytics", href: "/analytics", icon: BarChart3 },
       { label: "Automation", href: "/automation", icon: Zap },
       { label: "Creator Pages", href: "/creator-pages", icon: Globe },
+      { label: "Community", href: "/community", icon: Users },
     ],
   },
   {
@@ -58,9 +69,22 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: "Business",
+    label: "Marketplace & Business",
     items: [
+      { label: "Brand Deals", href: "/brand-deals", icon: Briefcase },
+      { label: "Clipping", href: "/clipping", icon: Scissors },
       { label: "Monetisation", href: "/monetisation", icon: DollarSign },
+      { label: "Settings", href: "/settings", icon: Settings },
+    ],
+  },
+];
+
+const BRAND_NAV_GROUPS = [
+  {
+    label: "Brand Portal",
+    items: [
+      { label: "Brand Deals & Creators", href: "/brand-deals", icon: Briefcase },
+      { label: "Clipping Campaigns", href: "/clipping", icon: Scissors },
       { label: "Settings", href: "/settings", icon: Settings },
     ],
   },
@@ -157,6 +181,7 @@ export function PersistentShell({ children }: { children: React.ReactNode }) {
   if (!auth) return null;
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
+  const navGroups = auth.workspace.accountType === "BRAND" ? BRAND_NAV_GROUPS : CREATOR_NAV_GROUPS;
 
   const sidebarContent = (
     <div className="flex h-full flex-col justify-between border-r border-zinc-800/90 bg-[#050506]">
@@ -181,7 +206,7 @@ export function PersistentShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="max-h-[calc(100vh-8rem)] space-y-5 overflow-y-auto p-3">
-          {NAV_GROUPS.map((group) => (
+          {navGroups.map((group) => (
             <div key={group.label}>
               {!collapsed && (
                 <div className="mb-1.5 px-2.5 text-[10px] font-medium uppercase tracking-wider text-zinc-500">

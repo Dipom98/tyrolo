@@ -25,7 +25,10 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     }
 
-    const membership = user.memberships[0];
+    const membership = await prisma.workspaceMember.findFirst({
+      where: { userId: user.id },
+      include: { workspace: true },
+    });
     if (!membership) {
       return NextResponse.json({ error: "No workspace found for this user" }, { status: 403 });
     }
@@ -40,6 +43,7 @@ export async function POST(req: Request) {
         role: user.role,
       },
       workspaceId: membership.workspaceId,
+      accountType: membership.workspace.accountType,
     });
   } catch (error) {
     console.error("Login error:", error);

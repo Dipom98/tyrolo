@@ -3,6 +3,7 @@ import { z } from "zod";
 import { getCurrentAuth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { PLATFORM_SPECS, type SupportedPlatform } from "@/lib/integrations/social";
+import { checkPlanQuota } from "@/lib/plans";
 
 const createSchema = z.object({
   platform: z.enum(["YOUTUBE", "INSTAGRAM", "TIKTOK", "FACEBOOK", "X", "LINKEDIN"]),
@@ -39,6 +40,11 @@ export async function GET() {
 export async function POST(req: Request) {
   const auth = await getCurrentAuth();
   if (!auth) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  const quota = await checkPlanQuota(auth.workspace.id, auth.workspace.plan, "ACCOUNT");
+  if (!quota.allowed) {
+    return NextResponse.json({ error: quota.reason, upgradeRequired: true, quota }, { status: 403 });
+  }
 
   const body = await req.json();
   const parsed = createSchema.safeParse(body);

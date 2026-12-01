@@ -25,6 +25,8 @@ export default function SettingsPage() {
   const [name, setName] = useState("");
   const [workspaceName, setWorkspaceName] = useState("");
   const [timezone, setTimezone] = useState("UTC");
+  const [nicheCategory, setNicheCategory] = useState("Tech & SaaS");
+  const [accountType, setAccountType] = useState("CREATOR");
   const [plan, setPlan] = useState("PRO");
   const [members, setMembers] = useState<Member[]>([]);
   const [apiConfigs, setApiConfigs] = useState<ApiConfig[]>([]);
@@ -41,7 +43,9 @@ export default function SettingsPage() {
       setName(d.user.name);
       setWorkspaceName(d.workspace.name);
       setTimezone(d.workspace.timezone);
-      setPlan(d.workspace.plan);
+      setNicheCategory(d.workspace.nicheCategory || "Tech & SaaS");
+      setAccountType(d.workspace.accountType || "CREATOR");
+      setPlan(d.workspace.plan === "STUDIO" ? "PREMIUM" : d.workspace.plan);
       setMembers(d.members || []);
       setApiConfigs(d.apiConfigs || []);
     }
@@ -56,7 +60,7 @@ export default function SettingsPage() {
     await fetch("/api/settings", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ section: "PROFILE", name, workspaceName, timezone }),
+      body: JSON.stringify({ section: "PROFILE", name, workspaceName, timezone, nicheCategory }),
     });
     setNotice("Profile & workspace updated.");
     await load();
@@ -143,6 +147,28 @@ export default function SettingsPage() {
                 className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
               />
             </div>
+            <div>
+              <label className="mb-1 block text-xs text-zinc-400">Category / Niche (Community & Brand Matching)</label>
+              <select
+                value={nicheCategory}
+                onChange={(e) => setNicheCategory(e.target.value)}
+                className="w-full rounded-lg border border-zinc-800 bg-black px-3 py-2 text-sm text-white"
+              >
+                {[
+                  "Tech & SaaS",
+                  "Gaming",
+                  "Lifestyle",
+                  "Finance & Business",
+                  "Education",
+                  "Fitness & Health",
+                  "Entertainment",
+                ].map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+            </div>
             <Button type="submit" size="sm">
               <Save className="h-3.5 w-3.5" /> Save Profile
             </Button>
@@ -154,27 +180,37 @@ export default function SettingsPage() {
             <h2 className="text-sm font-semibold text-white">Subscription Plan (Stripe-Ready)</h2>
             <CreditCard className="h-4 w-4 text-zinc-200" />
           </div>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {[
-              { id: "FREE", price: "$0/mo", desc: "2 channels, Demo AI" },
-              { id: "PRO", price: "$29/mo", desc: "10 channels, Automations" },
-              { id: "STUDIO", price: "$79/mo", desc: "Unlimited, Team & API" },
-            ].map((p) => (
-              <button
-                key={p.id}
-                onClick={() => changePlan(p.id)}
-                className={`rounded-xl border p-3.5 text-left transition ${
-                  plan === p.id
-                    ? "border-white bg-zinc-900"
-                    : "border-zinc-800 bg-zinc-950 hover:border-zinc-600"
-                }`}
-              >
-                <div className="text-xs font-bold text-white">{p.id}</div>
-                <div className="mt-1 text-base font-bold text-zinc-200">{p.price}</div>
-                <div className="mt-1 text-[11px] text-zinc-400">{p.desc}</div>
-              </button>
-            ))}
-          </div>
+          {accountType === "BRAND" ? (
+            <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-xs text-emerald-200">
+              <div className="text-sm font-bold text-white">Brand Free Account ($0/month)</div>
+              <p className="mt-1">
+                Business registration and posting Brand Deals or Clipping Campaigns is always 100% free. Only standard payment gateway processing fees apply when funding creator payouts.
+              </p>
+            </div>
+          ) : (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { id: "FREE", price: "$0/mo", desc: "3 accounts, 5/wk limits, Non-AI, 10% deal fee" },
+                { id: "PRO", price: "$50/mo", desc: "10 accounts, 5x limits, AI access, 10% deal fee" },
+                { id: "PREMIUM", price: "$199/mo", desc: "Unlimited, 5x AI, 20% fee discount (8% fee)" },
+                { id: "CUSTOM", price: "Custom", desc: "Enterprise & big creators, dedicated SLA" },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => changePlan(p.id)}
+                  className={`rounded-xl border p-3.5 text-left transition ${
+                    plan === p.id
+                      ? "border-white bg-zinc-900"
+                      : "border-zinc-800 bg-zinc-950 hover:border-zinc-600"
+                  }`}
+                >
+                  <div className="text-xs font-bold text-white">{p.id}</div>
+                  <div className="mt-1 text-base font-bold text-zinc-200">{p.price}</div>
+                  <div className="mt-1 text-[11px] text-zinc-400">{p.desc}</div>
+                </button>
+              ))}
+            </div>
+          )}
         </Card>
 
         <Card className="p-5">

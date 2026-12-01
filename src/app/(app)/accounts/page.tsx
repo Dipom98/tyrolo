@@ -80,6 +80,7 @@ export default function AccountsPage() {
   const [displayName, setDisplayName] = useState("");
   const [followersCount, setFollowersCount] = useState("10000");
   const [submitting, setSubmitting] = useState(false);
+  const [connectError, setConnectError] = useState<string | null>(null);
   const [oauthNotice, setOauthNotice] = useState<string | null>(null);
   const [oauthPlatform, setOauthPlatform] = useState<string | null>(null);
   const [oauthConnected, setOauthConnected] = useState<string | null>(null);
@@ -118,6 +119,7 @@ export default function AccountsPage() {
   async function handleConnect(e: React.FormEvent) {
     e.preventDefault();
     setSubmitting(true);
+    setConnectError(null);
     const res = await fetch("/api/accounts", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -134,6 +136,9 @@ export default function AccountsPage() {
       setHandle("");
       setDisplayName("");
       await load();
+    } else {
+      const err = await res.json().catch(() => ({}));
+      setConnectError(err.error || "Unable to connect account.");
     }
   }
 
@@ -350,6 +355,11 @@ export default function AccountsPage() {
               <Plus className="h-4 w-4" />
               {submitting ? "Connecting…" : "Add Channel Handle"}
             </Button>
+            {connectError && (
+              <div className="rounded-lg border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-200">
+                {connectError}
+              </div>
+            )}
           </form>
         </Card>
 
